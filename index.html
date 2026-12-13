@@ -795,9 +795,9 @@ function bindExtras(){
  $('expCsv').onclick=exportCsv;$('expGraph').onclick=exportGraph;$('expScene').onclick=exportScene;$('expJson').onclick=exportJson;
 }
 /* ===== Gemini 연결: 사용자 API 키 또는 프록시 ===== */
-const AI_STORE='physica.ai.settings.v1',AI_DEFAULT_MODEL='gemini-flash-latest';
-let aiCfg={key:'',model:AI_DEFAULT_MODEL,proxy:'',autoSummary:true};
-function aiLoad(){try{const o=JSON.parse(localStorage.getItem(AI_STORE)||'{}');aiCfg={key:typeof o.key==='string'?o.key:'',model:typeof o.model==='string'&&o.model?o.model:AI_DEFAULT_MODEL,proxy:typeof o.proxy==='string'?o.proxy:'',autoSummary:o.autoSummary!==false}}catch(e){}}
+const AI_STORE='physica.ai.settings.v1',AI_DEFAULT_MODEL='gemini-flash-latest',AI_SHARED_PROXY='';
+let aiCfg={key:'',model:AI_DEFAULT_MODEL,proxy:AI_SHARED_PROXY,autoSummary:true};
+function aiLoad(){try{const o=JSON.parse(localStorage.getItem(AI_STORE)||'{}');aiCfg={key:typeof o.key==='string'?o.key:'',model:typeof o.model==='string'&&o.model?o.model:AI_DEFAULT_MODEL,proxy:typeof o.proxy==='string'&&o.proxy?o.proxy:AI_SHARED_PROXY,autoSummary:o.autoSummary!==false}}catch(e){}}
 function aiPersist(){try{if(aiCfg.key||aiCfg.proxy)localStorage.setItem(AI_STORE,JSON.stringify(aiCfg));else localStorage.removeItem(AI_STORE);return true}catch(e){toast('설정을 브라우저에 저장하지 못했습니다.',true);return false}}
 const aiConfigured=()=>!!(aiCfg.key||aiCfg.proxy);
 function applyAIConfig(){aiAdapter=aiConfigured()?geminiAdapter:null;updateAIStatus()}
@@ -878,7 +878,7 @@ function aiValid(c){if(!c.key&&!c.proxy)return'API 키 또는 프록시 주소�
 function aiOut(msg,ok){const r=$('aiResult');r.textContent=msg;r.style.color=ok===undefined?'':ok?'#9ed1ab':'#f9a89b'}
 async function aiTest(){const c=readAIInputs(),bad=aiValid(c);if(bad){aiOut(bad,false);return}const prev=aiCfg;aiCfg=c;aiOut('연결 확인 중…');try{await callGemini('JSON 객체 {"ok":true} 하나만 출력하세요.',[{role:'user',parts:[{text:'ping'}]}]);aiOut('✓ 연결에 성공했습니다. [저장]을 눌러 적용하세요.',true)}catch(e){aiOut('✕ '+e.message,false)}finally{aiCfg=prev}}
 function aiSave(){const c=readAIInputs(),bad=aiValid(c);if(bad){aiOut(bad,false);return}aiCfg=c;if(!aiPersist())return;applyAIConfig();closeModal('aiModal');toast('AI 연결 설정을 저장했습니다.')}
-function aiClear(){aiCfg={key:'',model:AI_DEFAULT_MODEL,proxy:'',autoSummary:true};$('aiAuto').checked=true;aiPersist();applyAIConfig();$('aiKey').value='';$('aiProxy').value='';$('aiModel').value=AI_DEFAULT_MODEL;aiOut('연결을 해제하고 저장된 키를 삭제했습니다.',true)}
+function aiClear(){aiCfg={key:'',model:AI_DEFAULT_MODEL,proxy:AI_SHARED_PROXY,autoSummary:true};$('aiAuto').checked=true;aiPersist();applyAIConfig();$('aiKey').value='';$('aiProxy').value='';$('aiModel').value=AI_DEFAULT_MODEL;aiOut('연결을 해제하고 저장된 키를 삭제했습니다.',true)}
 function bindAI(){$('aiSettingsButton').onclick=openAI;$('aiStatus').onclick=openAI;$('closeAi').onclick=()=>closeModal('aiModal');$('aiTest').onclick=aiTest;$('aiSave').onclick=aiSave;$('aiClear').onclick=aiClear}
 function boot(){$('manualModelSelect').innerHTML=Object.entries(MODELS).map(([id,m])=>`<option value="${id}">${esc(m.name)}</option>`).join('');bind();historyLoad();aiLoad();startNew(true);applyAIConfig()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
