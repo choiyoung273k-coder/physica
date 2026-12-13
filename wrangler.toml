@@ -1,0 +1,12 @@
+name = "physica-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-13"
+workers_dev = true
+
+[[ratelimits]]
+name = "AI_RATE_LIMITER"
+namespace_id = "827364"
+
+[ratelimits.simple]
+limit = 30
+period = 60
