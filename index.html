@@ -222,7 +222,7 @@ body.ui-chat .lab-messages{scrollbar-color:#cfd6cb transparent}
 <div class="ai-field"><label for="aiKey">Gemini API 키</label><input id="aiKey" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="AI Studio에서 발급한 키"><small>키는 이 브라우저에만 저장되고, 입력한 문장과 현재 실험 상태가 Google로 전송됩니다. 개인정보는 입력하지 마세요. 공용 기기에서는 사용 후 [연결 해제]를 누르세요.</small></div>
 <div class="ai-field"><label for="aiModel">모델 이름</label><input id="aiModel" class="input" spellcheck="false" placeholder="gemini-flash-latest"><small>모델 이름이 바뀌면 여기서 고칠 수 있어요. 무료 등급 한도는 모델마다 다릅니다.</small></div>
 <div class="ai-field"><label for="aiProxy">프록시 주소 (선택)</label><input id="aiProxy" class="input" spellcheck="false" placeholder="https://내-프록시.workers.dev"><small>입력하면 API 키 없이 이 주소로 요청을 보냅니다(키는 서버에 보관). 요청 형식: POST {model, payload}</small></div>
-<div class="ai-field"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input id="aiAuto" type="checkbox" checked> 실험 실행 후 결과 요약을 자동으로 만들기</label><small>끄면 [요약 만들기] 버튼을 눌렀을 때만 요청해요. 무료 한도를 아끼고 싶을 때 끄세요.</small></div><div class="history-actions"><button class="btn secondary sm" id="aiTest" type="button">연결 테스트</button><button class="btn secondary sm" id="aiCheckOpen" type="button">AI 점검</button><button class="btn secondary sm" id="aiClear" type="button">연결 해제</button><button class="btn primary sm" id="aiSave" type="button">저장</button></div><pre id="aiResult" class="json-output">아직 연결되지 않았습니다.</pre></div></div></div>
+<div class="ai-field"><label for="aiCode">초대 코드 (선택)</label><input id="aiCode" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="공유 서버를 쓸 때 받은 코드"><small>공유 서버(프록시)가 코드를 요구할 때만 입력해요. 영문·숫자·기호만 가능해요.</small></div><div class="ai-field"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input id="aiAuto" type="checkbox" checked> 실험 실행 후 결과 요약을 자동으로 만들기</label><small>끄면 [요약 만들기] 버튼을 눌렀을 때만 요청해요. 무료 한도를 아끼고 싶을 때 끄세요.</small></div><div class="history-actions"><button class="btn secondary sm" id="aiTest" type="button">연결 테스트</button><button class="btn secondary sm" id="aiCheckOpen" type="button">AI 점검</button><button class="btn secondary sm" id="aiShare" type="button">친구용 링크 복사</button><button class="btn secondary sm" id="aiClear" type="button">연결 해제</button><button class="btn primary sm" id="aiSave" type="button">저장</button></div><pre id="aiResult" class="json-output">아직 연결되지 않았습니다.</pre></div></div></div>
 <div class="modal-cover hidden" id="exportModal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">EXPORT</div><h2>내보내기</h2><p>현재 실험 결과를 파일로 저장합니다.</p></div><button class="btn secondary" id="closeExport">✕ 닫기</button></div><div class="modal-body"><div class="export-grid">
 <button class="btn secondary" id="expCsv" type="button">▦ 시간별 데이터 (CSV)<small>위치·속도·힘·에너지 전체. 엑셀이나 파이썬에서 열 수 있어요.</small></button>
 <button class="btn secondary" id="expGraph" type="button">▥ 그래프 이미지 (PNG)<small>지금 선택된 그래프를 보고서용 그림으로 저장해요.</small></button>
@@ -239,7 +239,7 @@ const fmt=(v,d=3)=>!Number.isFinite(v)?'—':Math.abs(v)>=1e7?v.toExponential(3)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const param=(key,label,unit,value,min=-1e6,max=1e6)=>({key,label,unit,value,min,max});
 const C={gold:'#ffd78a',cyan:'#71d7f8',green:'#81e3b8',orange:'#ff9c83',purple:'#b49aff',white:'#f4faff',red:'#ff8da0'};
-const APP_VERSION='core-1.7.0';
+const APP_VERSION='core-1.8.0';
 const G_CONST=6.6743e-11;
 const MODELS={
  freefall:{name:'자유낙하',tag:'FREE FALL',group:'역학',summary:'중력과 선택적인 공기저항에 의한 수직 운동',eq:'dy/dt = v\ndv/dt = -g -(c/m)·|v|·v',energy:['운동에너지','중력 위치에너지','항력 소산 에너지'],forces:['중력','공기저항(선택)'],params:[param('mass','질량','kg',2,.001),param('height','초기 높이','m',20,0),param('v0','초기 수직 속도','m/s',0,-1000,1000),param('g','중력가속도','m/s²',9.81,.001),param('drag','공기저항 계수','kg/m',0,0)]},
@@ -860,8 +860,8 @@ function bindExtras(){
 }
 /* ===== Gemini 연결: 사용자 API 키 또는 프록시 ===== */
 const AI_STORE='physica.ai.settings.v1',AI_DEFAULT_MODEL='gemini-flash-latest';
-let aiCfg={key:'',model:AI_DEFAULT_MODEL,proxy:'',autoSummary:true};
-function aiLoad(){try{const o=JSON.parse(localStorage.getItem(AI_STORE)||'{}');aiCfg={key:typeof o.key==='string'?o.key:'',model:typeof o.model==='string'&&o.model?o.model:AI_DEFAULT_MODEL,proxy:typeof o.proxy==='string'?o.proxy:'',autoSummary:o.autoSummary!==false}}catch(e){}}
+let aiCfg={key:'',model:AI_DEFAULT_MODEL,proxy:'',code:'',autoSummary:true};
+function aiLoad(){try{const o=JSON.parse(localStorage.getItem(AI_STORE)||'{}');aiCfg={key:typeof o.key==='string'?o.key:'',model:typeof o.model==='string'&&o.model?o.model:AI_DEFAULT_MODEL,proxy:typeof o.proxy==='string'?o.proxy:'',code:typeof o.code==='string'?o.code:'',autoSummary:o.autoSummary!==false}}catch(e){}}
 function aiPersist(){try{if(aiCfg.key||aiCfg.proxy)localStorage.setItem(AI_STORE,JSON.stringify(aiCfg));else localStorage.removeItem(AI_STORE);return true}catch(e){toast('설정을 브라우저에 저장하지 못했습니다.',true);return false}}
 const aiConfigured=()=>!!(aiCfg.key||aiCfg.proxy);
 function applyAIConfig(){aiAdapter=aiConfigured()?geminiAdapter:null;updateAIStatus()}
@@ -887,7 +887,7 @@ const AI_USAGE='physica.ai.usage.v1';
 function aiToday(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
 function aiUsageGet(){try{const o=JSON.parse(localStorage.getItem(AI_USAGE)||'{}');return o.date===aiToday()?(o.n|0):0}catch(e){return 0}}
 function aiUsageInc(){try{localStorage.setItem(AI_USAGE,JSON.stringify({date:aiToday(),n:aiUsageGet()+1}))}catch(e){}}
-function aiHttpMessage(status,detail,retry){const d=detail?` (${String(detail).slice(0,120)})`:'';if(status===429)return'무료 사용 한도에 도달했습니다. '+(Number.isFinite(retry)?`약 ${Math.ceil(retry)}초 뒤에 다시 시도하세요.`:'잠시 뒤 다시 시도하세요. 하루 한도를 넘었다면 내일 다시 시도하거나 모델 이름을 바꿔 보세요.')+d;if(status===401||status===403)return'API 키 또는 권한을 확인하세요.'+d;if(status===400)return'요청이 거부되었습니다. API 키와 모델 이름을 확인하세요.'+d;if(status===404)return'모델 이름을 찾을 수 없습니다. 모델 이름을 확인하세요.'+d;if(status>=500)return'AI 서버가 일시적으로 응답하지 않습니다. 잠시 뒤 다시 시도하세요.'+d;return'AI 요청 오류 '+status+d}
+function aiHttpMessage(status,detail,retry){const d=detail?` (${String(detail).slice(0,120)})`:'';if(status===429)return'무료 사용 한도에 도달했습니다. '+(Number.isFinite(retry)?`약 ${Math.ceil(retry)}초 뒤에 다시 시도하세요.`:'잠시 뒤 다시 시도하세요. 하루 한도를 넘었다면 내일 다시 시도하거나 모델 이름을 바꿔 보세요.')+d;if(status===401||status===403)return(aiCfg.proxy?'초대 코드 또는 접근 권한을 확인하세요.':'API 키 또는 권한을 확인하세요.')+d;if(status===400)return'요청이 거부되었습니다. API 키와 모델 이름을 확인하세요.'+d;if(status===404)return'모델 이름을 찾을 수 없습니다. 모델 이름을 확인하세요.'+d;if(status>=500)return'AI 서버가 일시적으로 응답하지 않습니다. 잠시 뒤 다시 시도하세요.'+d;return'AI 요청 오류 '+status+d}
 function sleepAbortable(ms,signal){return new Promise((res,rej)=>{const ab=()=>Object.assign(Error('aborted'),{name:'AbortError'});if(signal?.aborted)return rej(ab());const t=setTimeout(res,ms);signal?.addEventListener?.('abort',()=>{clearTimeout(t);rej(ab())},{once:true})})}
 async function callGemini(system,contents,signal,onRetry){
  const payload={systemInstruction:{parts:[{text:system}]},contents,generationConfig:{responseMimeType:'application/json',temperature:.2}};
@@ -895,7 +895,7 @@ async function callGemini(system,contents,signal,onRetry){
   let res;
   try{
    aiUsageInc();
-   if(aiCfg.proxy)res=await fetch(aiCfg.proxy,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:aiCfg.model,payload}),signal});
+   if(aiCfg.proxy)res=await fetch(aiCfg.proxy,{method:'POST',headers:aiCfg.code?{'Content-Type':'application/json','X-Access-Code':aiCfg.code}:{'Content-Type':'application/json'},body:JSON.stringify({model:aiCfg.model,payload}),signal});
    else res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiCfg.model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':aiCfg.key},body:JSON.stringify(payload),signal});
   }catch(e){if(e.name==='AbortError')throw e;throw Error('네트워크 요청에 실패했습니다. Claude 앱 안의 미리보기에서는 외부 요청이 막혀 있어요. 파일을 내려받아 크롬 같은 일반 브라우저에서 열어 주세요.')}
   if(res.ok){
@@ -1036,15 +1036,31 @@ function bindCheck(){
  $('aiCheckOpen').onclick=()=>{if(!aiConfigured()){toast('먼저 AI를 연결하세요.',true);return}closeModal('aiModal');acUpdateNote();acRender();openModal('aiCheckModal')};
  $('closeAiCheck').onclick=()=>closeModal('aiCheckModal');$('acStart').onclick=acRun;$('acStop').onclick=()=>{acState.stop=true};$('acCopy').onclick=acCopy;$('acScope').onchange=acUpdateNote;
 }
-function openAI(){$('aiKey').value=aiCfg.key;$('aiModel').value=aiCfg.model;$('aiProxy').value=aiCfg.proxy;$('aiAuto').checked=aiCfg.autoSummary!==false;const r=$('aiResult');r.textContent=(aiConfigured()?'연결 설정이 저장되어 있습니다.':'아직 연결되지 않았습니다.')+`\n오늘 이 브라우저에서 보낸 AI 요청: ${aiUsageGet()}회 (다른 기기의 요청은 포함되지 않아요)`;r.style.color='';openModal('aiModal')}
-function readAIInputs(){return{key:$('aiKey').value.trim(),model:$('aiModel').value.trim()||AI_DEFAULT_MODEL,proxy:$('aiProxy').value.trim(),autoSummary:$('aiAuto').checked}}
-function aiValid(c){if(!c.key&&!c.proxy)return'API 키 또는 프록시 주소를 입력하세요.';if(c.proxy&&!/^https:\/\/|^http:\/\/localhost|^http:\/\/127\.0\.0\.1/.test(c.proxy))return'프록시 주소는 https:// 로 시작해야 합니다.';if(!/^[\w.\-]+$/.test(c.model))return'모델 이름에는 영문, 숫자, 점, 밑줄, 하이픈만 쓸 수 있습니다.';return''}
+function openAI(){$('aiKey').value=aiCfg.key;$('aiModel').value=aiCfg.model;$('aiProxy').value=aiCfg.proxy;$('aiCode').value=aiCfg.code||'';$('aiAuto').checked=aiCfg.autoSummary!==false;const r=$('aiResult');r.textContent=(aiConfigured()?'연결 설정이 저장되어 있습니다.':'아직 연결되지 않았습니다.')+`\n오늘 이 브라우저에서 보낸 AI 요청: ${aiUsageGet()}회 (다른 기기의 요청은 포함되지 않아요)`;r.style.color='';openModal('aiModal')}
+function readAIInputs(){return{key:$('aiKey').value.trim(),model:$('aiModel').value.trim()||AI_DEFAULT_MODEL,proxy:$('aiProxy').value.trim(),code:$('aiCode').value.trim(),autoSummary:$('aiAuto').checked}}
+function aiValid(c){if(!c.key&&!c.proxy)return'API 키 또는 프록시 주소를 입력하세요.';if(c.code&&!/^[\x21-\x7E]{1,80}$/.test(c.code))return'초대 코드는 영문, 숫자, 기호만 쓸 수 있어요 (한글·공백 불가).';if(c.proxy&&!/^https:\/\/|^http:\/\/localhost|^http:\/\/127\.0\.0\.1/.test(c.proxy))return'프록시 주소는 https:// 로 시작해야 합니다.';if(!/^[\w.\-]+$/.test(c.model))return'모델 이름에는 영문, 숫자, 점, 밑줄, 하이픈만 쓸 수 있습니다.';return''}
 function aiOut(msg,ok){const r=$('aiResult');r.textContent=msg;r.style.color=ok===undefined?'':ok?'#9ed1ab':'#f9a89b'}
 async function aiTest(){const c=readAIInputs(),bad=aiValid(c);if(bad){aiOut(bad,false);return}const prev=aiCfg;aiCfg=c;aiOut('연결 확인 중…');try{await callGemini('JSON 객체 {"ok":true} 하나만 출력하세요.',[{role:'user',parts:[{text:'ping'}]}]);aiOut('✓ 연결에 성공했습니다. [저장]을 눌러 적용하세요.',true)}catch(e){aiOut('✕ '+e.message,false)}finally{aiCfg=prev}}
 function aiSave(){const c=readAIInputs(),bad=aiValid(c);if(bad){aiOut(bad,false);return}aiCfg=c;if(!aiPersist())return;applyAIConfig();closeModal('aiModal');toast('AI 연결 설정을 저장했습니다.')}
-function aiClear(){aiCfg={key:'',model:AI_DEFAULT_MODEL,proxy:'',autoSummary:true};$('aiAuto').checked=true;aiPersist();applyAIConfig();$('aiKey').value='';$('aiProxy').value='';$('aiModel').value=AI_DEFAULT_MODEL;aiOut('연결을 해제하고 저장된 키를 삭제했습니다.',true)}
-function bindAI(){$('aiSettingsButton').onclick=openAI;$('aiStatus').onclick=openAI;$('closeAi').onclick=()=>closeModal('aiModal');$('aiTest').onclick=aiTest;$('aiSave').onclick=aiSave;$('aiClear').onclick=aiClear}
-function boot(){$('manualModelSelect').innerHTML=Object.entries(MODELS).map(([id,m])=>`<option value="${id}">${esc(m.name)}</option>`).join('');bind();historyLoad();aiLoad();startNew(true);applyAIConfig();setupPwa()}
+function aiClear(){aiCfg={key:'',model:AI_DEFAULT_MODEL,proxy:'',code:'',autoSummary:true};$('aiAuto').checked=true;$('aiCode').value='';aiPersist();applyAIConfig();$('aiKey').value='';$('aiProxy').value='';$('aiModel').value=AI_DEFAULT_MODEL;aiOut('연결을 해제하고 저장된 키를 삭제했습니다.',true)}
+function importShareLink(){
+ try{const h=window.location?.hash||'';if(!/proxy=/.test(h))return;
+  const p=new URLSearchParams(h.replace(/^#/,'')),proxy=p.get('proxy')||'',code=p.get('code')||'';
+  const clean=()=>window.history?.replaceState?.(null,'',window.location.pathname+window.location.search);
+  if(!/^https:\/\/[\w.\-]+(\/[^\s]*)?$/.test(proxy)||(code&&!/^[\x21-\x7E]{1,80}$/.test(code))){clean();setTimeout(()=>toast('공유 링크의 형식이 올바르지 않아요.',true),400);return}
+  aiCfg={...aiCfg,proxy,code,autoSummary:false};aiPersist();clean();
+  setTimeout(()=>toast('공유 링크로 AI가 연결됐어요.'),400);
+ }catch(e){}
+}
+async function aiShareLink(){
+ const c=readAIInputs();
+ if(!c.proxy){aiOut('프록시 주소를 입력한 뒤에 링크를 만들 수 있어요.',false);return}
+ const link=window.location.origin+window.location.pathname+'#proxy='+encodeURIComponent(c.proxy)+(c.code?'&code='+encodeURIComponent(c.code):'');
+ try{await navigator.clipboard.writeText(link);aiOut('✓ 친구용 링크를 복사했어요.\n링크에 초대 코드가 들어 있으니 아는 사람에게만 보내세요.',true)}
+ catch(e){aiOut('복사하지 못했어요. 아래 링크를 직접 복사하세요.\n'+link,false)}
+}
+function bindAI(){$('aiShare').onclick=aiShareLink;$('aiSettingsButton').onclick=openAI;$('aiStatus').onclick=openAI;$('closeAi').onclick=()=>closeModal('aiModal');$('aiTest').onclick=aiTest;$('aiSave').onclick=aiSave;$('aiClear').onclick=aiClear}
+function boot(){$('manualModelSelect').innerHTML=Object.entries(MODELS).map(([id,m])=>`<option value="${id}">${esc(m.name)}</option>`).join('');bind();historyLoad();aiLoad();importShareLink();startNew(true);applyAIConfig();setupPwa()}
 let deferredInstall=null;
 function setupPwa(){
  const standalone=window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true;
