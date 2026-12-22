@@ -207,6 +207,12 @@ body.ui-chat #expChart{filter:invert(1) hue-rotate(180deg)}
 
 .ktools{margin-top:10px;padding:10px 12px;border:1px dashed #cfd6cb;border-radius:10px;background:#fff;font-size:12px}.ktools b{display:block;margin-bottom:3px;color:#2f3b35}.ktools small{display:block;color:#6f7771;margin-bottom:8px;line-height:1.5}.ktools .fieldrow{gap:6px;flex-wrap:wrap}.ktools .input{max-width:140px}
 .ptag.paper{background:#e4eee7;color:#3d6a52}.ptag.miss{background:#f8e3e5;color:#a63a48}.exp-kind{display:flex;align-items:center;gap:6px;font-size:12px}
+
+.virt-note{background:#f7ecd5;border:1px solid #e0c98f;border-radius:10px;padding:9px 12px;margin:0 0 10px;font-size:12px;line-height:1.6;color:#6d4a0c}
+.ptag.virt{background:#f7ecd5;color:#8a5a0f}
+.calc-block{margin:10px 0;font-size:13px}.calc-block>b{display:block;margin-bottom:4px;color:#2f3b35}.calc-line{padding:3px 0;line-height:1.7;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:12px}.calc-line.muted{color:#6f7771;font-family:inherit}
+.calc-live{margin-top:12px;padding:10px 12px;border:1px solid #cfe0d3;border-radius:10px;background:#eef4ec}.calc-live>b{display:block;margin-bottom:4px;color:#3d6a52}
+.calc-result{margin-top:12px;font-size:13px;line-height:1.7}.calc-result h4{margin:4px 0 8px}.calc-result p{margin:8px 0}
 </style></head>
 <body class="ui-chat"><div class="app">
 <header class="topbar"><button class="brand" id="homeBtn" title="첫 화면"><span class="brandmark">Φ</span><span>PHYSICA <b>CORE</b><small>RESEARCH SIMULATOR</small></span></button><div class="topmiddle" id="stageLabel">실험 설계</div><div class="topright"><span id="aiStatus" class="status-pill">○ AI 설정 필요</span><button class="btn ghost sm hidden" id="installButton" type="button" title="앱으로 설치">앱 설치</button><button class="btn ghost sm" id="aiSettingsButton" title="AI 설정" aria-label="AI 설정">AI 설정</button><button class="btn ghost sm" id="historyButton" title="실험 기록" aria-label="실험 기록">기록</button><button class="btn ghost sm" id="newButton" title="새 실험" aria-label="새 실험">+ 새 실험</button></div></header>
@@ -219,8 +225,8 @@ body.ui-chat #expChart{filter:invert(1) hue-rotate(180deg)}
   <div class="composer"><label class="sr-only" for="chatInput">실험하고 싶은 상황</label><textarea id="chatInput" rows="3" placeholder="예: 질량 2kg인 공을 10m 높이에서 떨어뜨려 줘."></textarea><div class="composerfoot"><span>Enter 전송 · Shift+Enter 줄바꿈</span><div><button id="reviewButton" class="btn secondary hidden" type="button">사전 검토 <span aria-hidden="true">→</span></button><button id="sendButton" class="btn primary" type="button"><span id="sendLabel">설계 요청</span> <span aria-hidden="true">↗</span></button></div></div></div>
   <div class="intro-footnote" aria-hidden="true"><span class="footnote-line"></span> PHYSICS, MADE EXPLORABLE <span class="footnote-line"></span></div>
 </div></section>
-<section id="screenReview" class="screen"><div class="review-shell"><div class="stage-head"><div><div class="eyebrow">PRE-SIMULATION REVIEW</div><h1>실험 사전 검토</h1><p>실험 조건과 물리 모델을 확인하고 계산 검증을 마친 뒤 실행합니다.</p></div><div class="review-top-actions"><button class="btn secondary" id="backToChat">← 설계로 돌아가기</button><button class="btn primary" id="beginExperiment" disabled>▶ 이 조건으로 실험 실행</button></div></div><div class="review-columns"><div class="stack"><article class="panel hidden" id="aiUnderstand"></article><article class="panel"><div class="panel-title"><span>01 · 초기 조건</span><small>값을 바꾸면 자동으로 재검증 필요</small></div><div id="reviewParams" class="params-grid"></div></article><article class="panel"><div class="panel-title">02 · 물리 모델 분석</div><div id="reviewPhysics"></div></article><article class="panel"><div class="panel-title">03 · 에너지 구성</div><div id="reviewEnergy"></div></article></div><div class="stack"><article class="panel"><div class="panel-title">실험 모델 미리보기 <span class="muted">운동 결과 아님</span></div><div id="reviewPreview" class="previewbox"></div><div class="previewfoot">물체의 초기 배치, 좌표계, 예상 힘의 종류를 미리 표시합니다.</div></article><article class="panel"><div class="panel-title">04 · 물리 / 수치 검증</div><div id="reviewValidation"></div><button id="revalidateButton" class="btn secondary stretch">↻ 변경한 조건으로 검증하기</button></article><article class="panel"><div class="panel-title">검증 상태</div><div id="reviewConclusion" class="conclusion"></div></article></div></div><div class="review-bottom"><button class="btn secondary" id="backToChatBottom">← 설계 수정</button><button class="btn primary" id="beginExperimentBottom" disabled>검증된 실험 시작 →</button></div></div></section>
-<section id="screenSim" class="screen"><div class="lab-shell"><div class="lab-title"><div><div class="eyebrow">LIVE COMPUTED TRAJECTORY</div><h1 id="experimentTitle">실험 실행</h1></div><div><button class="btn secondary sm" id="simBackReview">← 실험 조건</button><button class="btn secondary sm" id="cloneExperiment">＋ 조건 변경</button><button class="btn secondary sm" id="exportButton">⤓ 내보내기</button></div></div><article id="simPanel" class="panel sim-panel"><div class="sim-toolbar"><span id="simModelTag" class="model-tag">PHYSICA</span><span id="theoryBadge" class="theory-badge hidden" role="button" tabindex="0" title="눌러서 이론값 비교 보기"></span><label><input id="toggleGrid" type="checkbox" checked> 격자</label><label><input id="toggleTrail" type="checkbox" checked> 궤적</label><label><input id="toggleVectors" type="checkbox" checked> 벡터</label><select id="forceMode" class="select mini"><option value="both">개별 힘 + 알짜힘</option><option value="individual">개별 힘</option><option value="net">알짜힘</option><option value="none">힘 숨김</option></select><button class="btn secondary sm" id="fullButton" type="button">⛶ 전체 화면</button></div><div class="sim-view"><svg id="world" viewBox="0 0 1000 505" preserveAspectRatio="xMidYMid meet" role="img" aria-label="시뮬레이션 시각화"></svg><div id="simHud" class="sim-hud"></div><div class="view-help">화살표 옆 이름이 힘의 종류 · 길이는 상대 크기를 줄여 그린 것(정확한 값은 아래 숫자) · v: 속도 · ΣF: 알짜힘</div><div id="snapshotCard" class="snapshot-card hidden"></div><div id="rotateHint" class="rotate-hint hidden"><span>가로로 돌리거나 ⛶ 전체 화면을 쓰면 더 크게 볼 수 있어요</span><button type="button" id="rotateHintClose" aria-label="닫기">✕</button></div></div><div id="forceReadout" class="force-readout" aria-label="각 힘의 순간 크기"></div><div class="control-area"><div class="transport"><button id="resetPlayback" class="transportbtn" aria-label="첫 화면">↺</button><button id="playPlayback" class="transportbtn play">▶ 재생</button><button id="pausePlayback" class="transportbtn">Ⅱ 정지</button><input id="timeSlider" type="range" min="0" max="1000" value="0" aria-label="시간 슬라이더"><strong id="playTime">0.00 / 0.00 s</strong><select id="rateSelect" class="select mini"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="slowButton" class="btn secondary sm" aria-pressed="false">🐢 느리게</button></div><div class="observations"><div class="obs-left"><label class="compact-label">⏱ 시간 찾기 <input id="findTimeInput" class="input smallinput" type="number" step="0.01" min="0" placeholder="예: 1.20" aria-label="찾을 시간 초"></label><button class="btn secondary sm" id="seekTimeButton">그 시간으로 이동</button></div><div class="obs-right"><label><input id="ghostToggle" type="checkbox"> 잔상 보기</label><label>간격 <select id="ghostInterval" class="select mini"><option value="1">1.0초</option><option value="0.1">0.1초</option></select></label></div></div></div></article><div id="aiSummary" class="ai-summary hidden"></div><div class="panel-switches" id="panelSwitches"><button class="switch-btn" data-panel="analysis">▥ 데이터 분석</button><button class="switch-btn" data-panel="assistant">◉ AI에게 질문</button><button class="switch-btn" data-panel="info">▤ 실험 정보</button><button class="switch-btn hidden" id="expSwitch" data-panel="exp">◍ 실험 데이터 비교</button></div><article id="bottomPanel" class="panel bottom-panel hidden"><div class="panel-title"><strong id="bottomPanelTitle">데이터 분석</strong><button class="btn ghost sm" id="closeBottomPanel">✕ 닫기</button></div><div id="panelAnalysis" class="panel-page"><div class="graph-tabs"><button data-graph="motion" class="graph-tab active">운동</button><button data-graph="forces" class="graph-tab">힘</button><button data-graph="energy" class="graph-tab">에너지</button></div><div class="chart-top"><label>표시할 물리량 <select id="metricSelect" class="select"></select></label><span>그래프 클릭 → 해당 시간으로 이동</span></div><div class="compare-row"><button class="btn secondary sm" id="cmpAdd" type="button">＋ 이 결과를 비교에 추가</button><button class="btn ghost sm" id="cmpClear" type="button">비교 비우기</button><span id="cmpChips" class="cmp-chips"></span></div><div class="chart-wrap"><svg id="dataChart" class="data-chart" viewBox="0 0 980 365" preserveAspectRatio="xMidYMid meet" role="img" aria-label="단위와 축을 표시하는 과학 그래프"></svg></div><div id="chartReading" class="chart-reading"></div><div id="cmpTable"></div></div><div id="panelAssistant" class="panel-page hidden"><div class="assistant-intro" id="assistantIntro"></div><div class="lab-messages" id="labMessages"></div><div class="inline-composer"><input id="labAskInput" class="input" placeholder="예: 이 시점의 알짜힘은 왜 이런 방향이야?"><button class="btn primary" id="labAskButton">질문 ↗</button></div></div><div id="panelInfo" class="panel-page hidden"><div id="experimentInfo"></div></div><div id="panelExp" class="panel-page hidden">
+<section id="screenReview" class="screen"><div class="review-shell"><div class="stage-head"><div><div class="eyebrow">PRE-SIMULATION REVIEW</div><h1>실험 사전 검토</h1><p>실험 조건과 물리 모델을 확인하고 계산 검증을 마친 뒤 실행합니다.</p></div><div class="review-top-actions"><button class="btn secondary" id="backToChat">← 설계로 돌아가기</button><button class="btn primary" id="beginExperiment" disabled>▶ 이 조건으로 실험 실행</button></div></div><div class="review-columns"><div class="stack"><article class="panel hidden" id="virtualCard"></article><article class="panel hidden" id="aiUnderstand"></article><article class="panel"><div class="panel-title"><span>01 · 초기 조건</span><small>값을 바꾸면 자동으로 재검증 필요</small></div><div id="reviewParams" class="params-grid"></div></article><article class="panel"><div class="panel-title">02 · 물리 모델 분석</div><div id="reviewPhysics"></div></article><article class="panel"><div class="panel-title">03 · 에너지 구성</div><div id="reviewEnergy"></div></article></div><div class="stack"><article class="panel"><div class="panel-title">실험 모델 미리보기 <span class="muted">운동 결과 아님</span></div><div id="reviewPreview" class="previewbox"></div><div class="previewfoot">물체의 초기 배치, 좌표계, 예상 힘의 종류를 미리 표시합니다.</div></article><article class="panel"><div class="panel-title">04 · 물리 / 수치 검증</div><div id="reviewValidation"></div><button id="revalidateButton" class="btn secondary stretch">↻ 변경한 조건으로 검증하기</button></article><article class="panel"><div class="panel-title">검증 상태</div><div id="reviewConclusion" class="conclusion"></div></article></div></div><div class="review-bottom"><button class="btn secondary" id="backToChatBottom">← 설계 수정</button><button class="btn primary" id="beginExperimentBottom" disabled>검증된 실험 시작 →</button></div></div></section>
+<section id="screenSim" class="screen"><div class="lab-shell"><div class="lab-title"><div><div class="eyebrow">LIVE COMPUTED TRAJECTORY</div><h1 id="experimentTitle">실험 실행</h1></div><div><button class="btn secondary sm" id="simBackReview">← 실험 조건</button><button class="btn secondary sm" id="cloneExperiment">＋ 조건 변경</button><button class="btn secondary sm" id="exportButton">⤓ 내보내기</button></div></div><article id="simPanel" class="panel sim-panel"><div class="sim-toolbar"><span id="simModelTag" class="model-tag">PHYSICA</span><span id="theoryBadge" class="theory-badge hidden" role="button" tabindex="0" title="눌러서 이론값 비교 보기"></span><label><input id="toggleGrid" type="checkbox" checked> 격자</label><label><input id="toggleTrail" type="checkbox" checked> 궤적</label><label><input id="toggleVectors" type="checkbox" checked> 벡터</label><select id="forceMode" class="select mini"><option value="both">개별 힘 + 알짜힘</option><option value="individual">개별 힘</option><option value="net">알짜힘</option><option value="none">힘 숨김</option></select><button class="btn secondary sm" id="fullButton" type="button">⛶ 전체 화면</button></div><div class="sim-view"><svg id="world" viewBox="0 0 1000 505" preserveAspectRatio="xMidYMid meet" role="img" aria-label="시뮬레이션 시각화"></svg><div id="simHud" class="sim-hud"></div><div class="view-help">화살표 옆 이름이 힘의 종류 · 길이는 상대 크기를 줄여 그린 것(정확한 값은 아래 숫자) · v: 속도 · ΣF: 알짜힘</div><div id="snapshotCard" class="snapshot-card hidden"></div><div id="rotateHint" class="rotate-hint hidden"><span>가로로 돌리거나 ⛶ 전체 화면을 쓰면 더 크게 볼 수 있어요</span><button type="button" id="rotateHintClose" aria-label="닫기">✕</button></div></div><div id="forceReadout" class="force-readout" aria-label="각 힘의 순간 크기"></div><div class="control-area"><div class="transport"><button id="resetPlayback" class="transportbtn" aria-label="첫 화면">↺</button><button id="playPlayback" class="transportbtn play">▶ 재생</button><button id="pausePlayback" class="transportbtn">Ⅱ 정지</button><input id="timeSlider" type="range" min="0" max="1000" value="0" aria-label="시간 슬라이더"><strong id="playTime">0.00 / 0.00 s</strong><select id="rateSelect" class="select mini"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="slowButton" class="btn secondary sm" aria-pressed="false">🐢 느리게</button></div><div class="observations"><div class="obs-left"><label class="compact-label">⏱ 시간 찾기 <input id="findTimeInput" class="input smallinput" type="number" step="0.01" min="0" placeholder="예: 1.20" aria-label="찾을 시간 초"></label><button class="btn secondary sm" id="seekTimeButton">그 시간으로 이동</button></div><div class="obs-right"><label><input id="ghostToggle" type="checkbox"> 잔상 보기</label><label>간격 <select id="ghostInterval" class="select mini"><option value="1">1.0초</option><option value="0.1">0.1초</option></select></label></div></div></div></article><article id="magCalc" class="panel hidden"></article><div id="aiSummary" class="ai-summary hidden"></div><div class="panel-switches" id="panelSwitches"><button class="switch-btn" data-panel="analysis">▥ 데이터 분석</button><button class="switch-btn" data-panel="assistant">◉ AI에게 질문</button><button class="switch-btn" data-panel="info">▤ 실험 정보</button><button class="switch-btn hidden" id="expSwitch" data-panel="exp">◍ 실험 데이터 비교</button></div><article id="bottomPanel" class="panel bottom-panel hidden"><div class="panel-title"><strong id="bottomPanelTitle">데이터 분석</strong><button class="btn ghost sm" id="closeBottomPanel">✕ 닫기</button></div><div id="panelAnalysis" class="panel-page"><div class="graph-tabs"><button data-graph="motion" class="graph-tab active">운동</button><button data-graph="forces" class="graph-tab">힘</button><button data-graph="energy" class="graph-tab">에너지</button></div><div class="chart-top"><label>표시할 물리량 <select id="metricSelect" class="select"></select></label><span>그래프 클릭 → 해당 시간으로 이동</span></div><div class="compare-row"><button class="btn secondary sm" id="cmpAdd" type="button">＋ 이 결과를 비교에 추가</button><button class="btn ghost sm" id="cmpClear" type="button">비교 비우기</button><span id="cmpChips" class="cmp-chips"></span></div><div class="chart-wrap"><svg id="dataChart" class="data-chart" viewBox="0 0 980 365" preserveAspectRatio="xMidYMid meet" role="img" aria-label="단위와 축을 표시하는 과학 그래프"></svg></div><div id="chartReading" class="chart-reading"></div><div id="cmpTable"></div></div><div id="panelAssistant" class="panel-page hidden"><div class="assistant-intro" id="assistantIntro"></div><div class="lab-messages" id="labMessages"></div><div class="inline-composer"><input id="labAskInput" class="input" placeholder="예: 이 시점의 알짜힘은 왜 이런 방향이야?"><button class="btn primary" id="labAskButton">질문 ↗</button></div></div><div id="panelInfo" class="panel-page hidden"><div id="experimentInfo"></div></div><div id="panelExp" class="panel-page hidden">
 <div class="assistant-intro">논문이나 실험에서 얻은 <b>시간–위치</b> 데이터를 넣으면 이론 곡선과 같은 그래프에 겹쳐 보여주고, 오차를 계산해요. 소수점은 점(.)으로 써 주세요. 이론값에 맞춰 계산 범위(0 s ~ 관 아래 끝)의 데이터만 비교해요.</div>
 <div class="exp-controls"><label>시간 단위 <select id="expTU" class="select mini"><option value="1">s</option><option value="0.001">ms</option></select></label><label>위치 단위 <select id="expZU" class="select mini"><option value="1">m</option><option value="0.01">cm</option><option value="0.001">mm</option></select></label><label>위치 기준 <select id="expRef" class="select mini"><option value="disp">출발점에서 내려온 거리</option><option value="abs">관 윗끝 기준 위치 z (아래쪽 +)</option></select></label><label>시간 보정 <input id="expTOff" class="input smallinput" type="number" step="any" value="0"> s</label></div>
 <div class="exp-actions"><button class="btn secondary sm" id="expFileBtn" type="button">CSV 파일 불러오기</button><input id="expFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden><label class="exp-kind">자료 종류 <select id="expKind" class="select mini"><option value="own">내가 측정한 실험 데이터</option><option value="extract">그래프에서 추출한 근삿값 (논문 등)</option></select></label></div><label for="expPaste" class="ac-label">데이터 붙여넣기 (CSV·엑셀 복사 모두 가능, 한 줄에 “시간, 위치”)</label>
@@ -259,7 +265,7 @@ const fmt=(v,d=3)=>!Number.isFinite(v)?'—':Math.abs(v)>=1e7?v.toExponential(3)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const param=(key,label,unit,value,min=-1e6,max=1e6,extra)=>({key,label,unit,value,min,max,...(extra||{})});
 const C={gold:'#ffd78a',cyan:'#71d7f8',green:'#81e3b8',orange:'#ff9c83',purple:'#b49aff',white:'#f4faff',red:'#ff8da0'};
-const APP_VERSION='core-1.10.0';
+const APP_VERSION='core-1.12.0';
 
 /* ===== 전자기 유도 기반 자석 낙하 운동: 상수 · 해석해 · 단위 도우미 ===== */
 const U_RES=[['mΩ',1e-3],['Ω',1]],U_MASS=[['g',1e-3],['kg',1]],U_LEN_MM=[['mm',1e-3],['cm',1e-2],['m',1]],U_LEN_CM=[['cm',1e-2],['m',1],['mm',1e-3]],U_VEL=[['m/s',1],['cm/s',1e-2]],U_SIG=[['MS/m',1e6],['S/m',1]];
@@ -295,9 +301,13 @@ const MODELS={
  orbit:{name:'중력 궤도 운동',tag:'ORBIT',group:'천체',summary:'중심 천체의 만유인력을 받는 위성·행성의 케플러 운동',eq:'d𝐫/dt = 𝐯\nd𝐯/dt = -GM·𝐫/|𝐫|³   (G = 6.6743×10⁻¹¹)\nE = ½v² - GM/r, 각운동량 L = x·v_y - y·v_x (보존)',energy:['운동에너지','중력 위치에너지(-GMm/r)'],forces:['만유인력'],params:[param('M','중심 천체 질량','kg',5.972e24,1e3,1e35),param('R','중심 천체 반지름','m',6.371e6,1,1e12),param('r0','초기 거리(중심에서 잰 거리)','m',6.771e6,1,1e13),param('v0','초기 속력','m/s',7672.6,0,1e7),param('angle','속도 방향(접선 기준, 바깥쪽 +)','°',0,-89,89),param('mass','위성 질량','kg',1000,.001)]},
  bounce:{name:'튀는 공 (반발)',tag:'BOUNCING BALL',group:'충돌',summary:'던져진 공이 지면에서 반발계수 e로 반복해 튀어 오르는 2차원 운동',eq:'d𝐫/dt = 𝐯\nd𝐯/dt = (0,-g) -(c/m)·|𝐯|·𝐯\n지면 충돌: v_y′ = -e·v_y, 수평 속도는 마찰 충격량만큼 감소\n멈춘 뒤: 수직항력 N = mg, 마찰력 f = μ·N 으로 감속',energy:['운동에너지','중력 위치에너지','공기저항·충돌 소산 에너지'],forces:['중력','공기저항(선택)'],params:[param('mass','질량','kg',.5,.001),param('height','초기 높이','m',5,0),param('speed','초기 속력','m/s',3,0),param('angle','발사각','°',0,-89,89),param('g','중력가속도','m/s²',9.81,.001),param('drag','공기저항 계수','kg/m',0,0),param('e','반발계수','',.7,0,1),param('mu','바닥 마찰계수','',.05,0,3)]},
  magdrop:{name:'전자기 유도 기반 자석 낙하 운동',tag:'MAGNET DROP',group:'전자기',summary:'구리관 속에서 떨어지는 자석이 유도 전류로 속도에 비례하는 자기력(F = −kv)을 받는 운동 · 기본 조건은 Donoso 등(2009)의 기준 실험',eq:'m·dv/dt = mg − kv   (z, v: 아래쪽 +)\nv_T = mg/k, τ = m/k\nv(t) = v_T + (v₀ − v_T)·e^(−t/τ)\nz(t) = z₀ + v_T·t + (v₀ − v_T)·τ·(1 − e^(−t/τ))',energy:['운동에너지','중력 위치에너지','자기 제동으로 소산된 에너지(관의 저항열)'],forces:['중력(+mg, 아래쪽)','자기력(−kv, 속도에 비례)'],
- groups:[{title:'자석 (SmCo)',note:'질량만 계산에 쓰여요',keys:['mass','magD','magH','moment','flux'],open:true,mobileClosed:true},{title:'구리관',note:'길이는 계산 종료 위치로 써요',keys:['tubeL','tubeDin','wall','sigma'],open:true,mobileClosed:true},{title:'자기력 계수 k',note:'직접 입력 · 사양에서 계산하지 않아요',keys:['k'],open:true,html:'<div class="ktools"><b>측정한 종단 속도로 k 구하기</b><small>논문이나 별도 실험에서 얻은 종단 속도 v_T를 알고 있을 때만 써요. 이 비교에 쓸 실험 데이터에서 맞춰 넣으면 결과를 검증할 수 없어요.</small><div class="fieldrow"><input id="vtIn" class="input" type="number" step="any" placeholder="v_T"><select id="vtUnit" class="select mini unitsel"><option value="0.01">cm/s</option><option value="1">m/s</option></select><button class="btn secondary sm" id="kFromVt" type="button">k = m·g / v_T 계산</button></div></div>'},{title:'초기 조건',keys:['z0','v0','g'],open:true}],
+ groups:[{title:'자석 (SmCo)',note:'질량만 계산에 쓰여요',keys:['mass','magD','magH','moment','flux'],open:true,mobileClosed:true},{title:'구리관',note:'길이는 계산 종료 위치로 써요',keys:['tubeL','tubeDin','wall','sigma'],open:true,mobileClosed:true},{title:'자기력 계수 k',note:'직접 입력 · 사양에서 계산하지 않아요',keys:['k'],open:true,html:'<div class="ktools"><b>측정한 종단 속도로 k 구하기</b><small>논문이나 별도 실험에서 얻은 종단 속도 v_T를 알고 있을 때만 써요. 이 비교에 쓸 실험 데이터에서 맞춰 넣으면 결과를 검증할 수 없어요.</small><div class="fieldrow"><input id="vtIn" class="input" type="number" step="any" placeholder="v_T"><select id="vtUnit" class="select mini unitsel"><option value="0.01">cm/s</option><option value="1">m/s</option></select><button class="btn secondary sm" id="kFromVt" type="button">k = m·g / v_T 계산</button></div></div>'},{title:'초기 조건',keys:['z0','v0','g','tobs'],open:true}],
  notes:`<div class="fact"><b>기본 실험 조건 (논문 기준)</b><br>G. Donoso, C. L. Ladera, P. Martín (2009), <i>Magnet fall inside a conductive pipe: motion and the role of the pipe wall thickness</i>, Eur. J. Phys. 30, 855–869 (DOI 10.1088/0143-0807/30/4/018)의 기준 실험 조건이에요. 이 값들은 이 앱에서 원문과 대조해 보지 못했어요. 내 장치의 치수가 다르면 값을 직접 고치세요. 입력칸 옆 표시가 <b>논문 기준값</b>이면 기본값 그대로, <b>내 장치 값</b>이면 고친 값이에요.</div><div class="fact"><b>미확보 항목</b><br>자기력 계수 k, 자석의 자기 모멘트, 자기선속은 논문 기준 조건으로 제공받지 못해 비워 뒀어요. 임의로 채우지 않았어요. 특히 <b>k가 없으면 계산하지 않아요</b>.</div><div class="fact"><b>모델의 가정</b><br>· 자석이 구리관 안에서 움직이는 동안 자기력이 속도에 비례(F = −kv)한다고 가정해요.<br>· 자기 모멘트·자기선속·전기전도도는 기록용이라 이 모델의 계산에 쓰이지 않아요. 지름·높이·벽 두께는 그림과 입력 검증에만 쓰여요. 구리관 외경은 내경 + 2 × 벽 두께로 그려요.<br>· 관 입구와 출구 효과, 자석의 기울어짐, 관벽 마찰, 공기저항은 무시해요.<br>· 초기 조건: 구리관 입구(z = 0)에서 정지 상태(v₀ = 0)로 놓는 순간을 t = 0으로 봐요. 실제 측정에서 시작 시각이나 위치를 다르게 정했다면 비교할 때 ‘시간 보정’으로 맞춰야 해요.</div><div class="fact"><b>자기력 모델</b><br><span class="mpill on">단순화 F = −kv ✓</span> <span class="mpill off">전자기 유도 직접 계산 (준비 중)</span><br>확장 모델에는 자석의 자기장 분포 B(r,z) 또는 고리를 지나는 자기선속 Φ(z), 구리관의 전류 분포가 필요한데 아직 확보하지 못해서 직접 계산하지 않아요. 확장 모델 결과가 있는 것처럼 표시하지도 않아요.</div>`,
- params:[param('mass','자석 질량','kg',.003,1e-5,10,{units:U_MASS,role:'calc'}),param('k','자기력 계수 k (N·s/m, 0 = 미확보)','kg/s',0,0,1e4,{role:'calc',missingZero:true}),param('tubeL','구리관 길이','m',.56,.02,10,{units:U_LEN_CM,role:'calc'}),param('z0','자석 초기 위치 (관 입구 기준, 아래쪽 +)','m',0,-5,10,{units:U_LEN_CM,role:'calc'}),param('v0','자석 초기 속도 (아래쪽 +)','m/s',0,-20,20,{units:U_VEL,role:'calc'}),param('g','중력가속도','m/s²',9.81,.001,100,{role:'calc'}),param('magD','자석 지름','m',.0125,1e-4,.2,{units:U_LEN_MM,role:'draw'}),param('magH','자석 높이','m',.0032,1e-4,.5,{units:U_LEN_MM,role:'draw'}),param('tubeDin','구리관 내경','m',.0187,1e-3,.5,{units:U_LEN_MM,role:'draw'}),param('wall','구리관 벽 두께','m',.00174,1e-4,.1,{units:U_LEN_MM,role:'draw'}),param('moment','자석 자기 모멘트 (0 = 미확보)','A·m²',0,0,1e4,{role:'ref'}),param('flux','자기선속 (0 = 미확보)','Wb',0,0,1e3,{role:'ref'}),param('sigma','구리 전기전도도','S/m',3.58e7,1e3,1e9,{units:U_SIG,role:'ref'})]},
+ params:[param('mass','자석 질량','kg',.003,1e-5,10,{units:U_MASS,role:'calc'}),param('k','자기력 계수 k (N·s/m, 0 = 미확보)','kg/s',0,0,1e4,{role:'calc',missingZero:true}),param('tubeL','구리관 길이','m',.56,.02,10,{units:U_LEN_CM,role:'calc'}),param('z0','자석 초기 위치 (관 입구 기준, 아래쪽 +)','m',0,-5,10,{units:U_LEN_CM,role:'calc'}),param('v0','자석 초기 속도 (아래쪽 +)','m/s',0,-20,20,{units:U_VEL,role:'calc'}),param('g','중력가속도','m/s²',9.81,.001,100,{role:'calc'}),param('tobs','관찰 시간 (0 = 관 끝까지)','s',0,0,300,{role:'calc'}),param('magD','자석 지름','m',.0125,1e-4,.2,{units:U_LEN_MM,role:'draw'}),param('magH','자석 높이','m',.0032,1e-4,.5,{units:U_LEN_MM,role:'draw'}),param('tubeDin','구리관 내경','m',.0187,1e-3,.5,{units:U_LEN_MM,role:'draw'}),param('wall','구리관 벽 두께','m',.00174,1e-4,.1,{units:U_LEN_MM,role:'draw'}),param('moment','자석 자기 모멘트 (0 = 미확보)','A·m²',0,0,1e4,{role:'ref'}),param('flux','자기선속 (0 = 미확보)','Wb',0,0,1e3,{role:'ref'}),param('sigma','구리 전기전도도','S/m',3.58e7,1e3,1e9,{units:U_SIG,role:'ref'})]},
+ coildrop:{name:'코일을 통과하는 자석의 낙하',tag:'COIL MAGNET DROP',group:'전자기',summary:'독립적으로 닫힌 구리 코일 5개를 지나는 원통 자석 · 자기선속, 유도 전류와 자기력을 연립 계산',eq:'z: 낙하 거리(아래쪽 +), y = H − z: 위치(위쪽 +)\nM = Bᵣ/μ₀, λᵢ(z) = Σ M_loop·I_m\nk² = 4ab / [(a+b)²+d²]\nM_loop = μ₀√(ab)·[(2−k²)K(k²)−2E(k²)]/k\nεᵢ = −v·dλᵢ/dz\nL·dI/dt + R·I = −v·dλ/dz\nF_mag = Σ Iᵢ·dλᵢ/dz\ndz/dt = v, m·dv/dt = mg + F_mag\ndQ/dt = R·Σ Iᵢ²\nE = ½mv² + mg(H−z) + ½IᵀLI + Q',energy:['운동에너지','중력 위치에너지','코일 자기장 에너지','저항열'],forces:['중력','전자기 유도 자기력'],
+ groups:[{title:'자석',keys:['mass','magD','magH','br'],open:true},{title:'독립 폐회로 구리 코일 5개',keys:['area','turns','pitch','resistance','first','spacing'],open:true},{title:'낙하 조건',keys:['height','g','v0'],open:true}],
+ notes:`<div class="fact"><b>계산 모델</b><br>원통 자석을 균일하게 자화된 표면전류로 모델링하고 각 원형 권선의 자기선속을 계산합니다. 코일 5개는 각각 닫힌 회로이며 자체·상호 인덕턴스를 모두 포함해 유도 전류와 운동을 연립 적분합니다. F = −kv 또는 고1 근사식을 운동 계산에 사용하지 않습니다.</div><div class="fact"><b>가정</b><br>한 층당 10회 권선, 균일한 권선 간격, 유효 도선 반지름 = 간격/2, 각 회로의 전체 저항은 입력값. 자석의 고정 균일 자화, 축 일치, 공기저항·마찰·온도 변화·표피 효과 무시. 자석 중심이 설정된 거리만큼 낙하하면 종료합니다(기본값 0.30 m). Bᵣ은 자석 재료의 잔류자속밀도이며 코일 내부 자기장과 같지 않습니다. 실제 측정이 아닌 수치 모델입니다.</div><div class="fact"><b>그래프</b><br>정밀 수치해(실선), 코일 없는 자유낙하(실선), 기본 실험 조건에서 고1 근사 예측(점만)을 구별합니다. 근사 예측은 시뮬레이션 결과를 만들 때 사용하지 않습니다.</div>`,
+ params:[param('mass','자석 질량','kg',.02,.005,.2),param('magD','자석 지름','m',.015,.003,.05),param('magH','자석 높이','m',.015,.003,.05),param('br','잔류자속밀도 Bᵣ','T',1.2,0,1.6),param('area','평균 권선 면적','m²',.0007,.0002,.003),param('turns','코일당 감은 수','회',100,10,150),param('pitch','권선 간격','m',.001,.0005,.002),param('resistance','코일당 전체 저항','Ω',.25,.05,2),param('first','첫 코일 중심 (출발점 아래)','m',.03,.005,.2),param('spacing','코일 중심 간격','m',.06,.013,.15),param('height','초기 위치 / 전체 낙하 거리','m',.30,.06,.8),param('g','중력가속도','m/s²',10,1,20),param('v0','초기 속도 (아래쪽 +)','m/s',0,0,3)]},
  composite:{name:'복합 2차원 운동',tag:'COMPOSITE 2D',group:'복합',summary:'중력·외력·바람 및 항력이 결합된 평면 운동(지면에서 종료)',eq:'d𝐫/dt = 𝐯\nm·d𝐯/dt = (0,-mg) + 𝐅ext - c|𝐯-𝐰|(𝐯-𝐰)',energy:['운동에너지','중력 위치에너지','항력 소산 에너지','외력 및 바람이 한 일'],forces:['중력','외력','상대 바람에 의한 항력'],params:[param('mass','질량','kg',1,.001),param('height','초기 높이','m',10,0),param('speed','초기 속력','m/s',15,0),param('angle','초기 방향','°',30,-89,89),param('g','중력가속도','m/s²',9.81,.001),param('drag','항력계수','kg/m',.03,0),param('wind','수평 바람 속도','m/s',-3,-100,100),param('external','수평 외력','N',0,-10000,10000)]}
 };
 const hasModel=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(MODELS,id);
@@ -314,12 +324,132 @@ const EXAMPLES=[
 ];
 EXAMPLES.push({group:'역학',title:'애트우드 기계',model:'atwood',prompt:'질량 3kg과 2kg 물체를 가벼운 도르래 양쪽에 매달아 줘. 두 물체는 처음 높이 3m에서 정지해 있어. 가속도와 줄의 장력을 분석해 줘.'},{group:'충돌',title:'튀는 공',model:'bounce',prompt:'질량 0.5kg 공을 높이 5m에서 수평으로 3m/s로 던져 줘. 바닥과의 반발계수는 0.7, 바닥 마찰계수는 0.05이고 공기저항은 무시해. 몇 번 튀고 어디서 멈추는지 보고 싶어.'},{group:'천체',title:'지구 저궤도 위성 (원궤도)',model:'orbit',prompt:'질량 1000kg 위성이 지표 400km 상공(지구 중심에서 6771km)에서 원궤도 속도로 돌게 해 줘.'},{group:'천체',title:'타원 궤도',model:'orbit',params:{v0:9000},prompt:'같은 높이에서 초기 속력 9000m/s로 위성을 쏘아 타원 궤도가 되게 해 줘.'},{group:'천체',title:'지구의 공전 (태양 둘레)',model:'orbit',params:{M:1.989e30,R:6.96e8,r0:1.496e11,v0:29780},prompt:'태양(질량 1.989e30kg, 반지름 6.96e8m) 둘레를 지구가 1.496e11m 거리에서 29780m/s로 도는 모습을 보여 줘.'});
 EXAMPLES.push({group:'전자기',title:'구리관 속 자석 낙하 (논문 기준 조건)',model:'magdrop',prompt:'Donoso 등(2009)의 기준 실험 조건(SmCo 자석 3.0 g, 길이 56 cm 구리관)으로 설정해 줘. 자기력 계수 k는 내가 따로 입력할게.'});
+EXAMPLES.push({group:'전자기',title:'구리관 속 자석 낙하 (가상 예시 조건)',model:'magdrop',virtual:true,params:{mass:.01,g:10,k:.5,z0:0,v0:0,tubeL:1.5,tobs:5},prompt:'질량 0.01 kg 자석을 구리관 입구에서 가만히 놓아 줘. 자기적 제동력 계수 k는 0.5 N·s/m, 중력가속도는 10 m/s², 관찰 시간은 5초야. 계산과 그래프를 확인하기 위한 가상 예시 조건이야.'});
+EXAMPLES.push({group:'전자기',title:'코일 5개를 통과하는 자석의 낙하',model:'coildrop',prompt:'질량 20 g, 지름·높이 15 mm, 잔류자속밀도 1.2 T인 원통 자석을 30 cm 높이에서 정지 상태로 놓아 줘. 평균 면적 0.0007 m², 100회 권선, 권선 간격 1 mm, 회로당 저항 0.25 Ω인 독립 폐회로 코일 5개를 6 cm 간격(첫 중심 3 cm)에 배치하고, 중력가속도는 10 m/s²로 계산해 줘. 자유낙하 및 고1 근사 예측과 비교해 줘.'});
 const energyBalance=f=>f.en.Ek+f.en.Eg+f.en.Es+f.en.Ed-f.en.W;
 const def=id=>Object.fromEntries(MODELS[id].params.map(p=>[p.key,p.value]));
 const initialState={screen:'chat',draft:null,version:0,approvedVersion:-1,result:null,validation:null,messages:[],labMessages:[],panel:null,graph:'motion',metric:'speed',currentTime:0,snapTime:null,playing:false,anim:0,playToken:0,slow:false,ghost:false,history:[],connection:false,pending:0,epoch:0};
 const S=initialState;
 const vector=(name,fx,fy,color)=>({name,fx,fy,color,mag:Math.hypot(fx,fy)});
+// Five independently shorted coils, coaxial circular-turn magnetostatics.
+const COIL_MU0=4*Math.PI*1e-7, COIL_N=5, coilCache=new Map();
+const coilCenters=q=>Array.from({length:COIL_N},(_,i)=>q.first+i*q.spacing);
+const coilFreeTime=q=>2*q.height/(Math.sqrt(q.v0*q.v0+2*q.g*q.height)+q.v0);
+function coilGeometry(q){
+ const layers=q.turns/10,r=Math.sqrt(q.area/Math.PI),turns=[];
+ for(let j=0;j<layers;j++)for(let k=0;k<10;k++)turns.push([r+(j-(layers-1)/2)*q.pitch,(k-4.5)*q.pitch]);
+ return turns;
+}
+function coilIssues(q){
+ const a=[];
+ if(q.turns%10!==0)a.push('감은 수는 10의 배수로 설정하세요 (한 층 10회).');
+ if(Math.sqrt(q.area/Math.PI)-q.turns/20*q.pitch<=q.magD/2)a.push('코일 안쪽 반지름이 자석보다 커야 합니다.');
+ if(q.spacing<10*q.pitch)a.push('코일이 서로 겹치지 않도록 중심 간격을 늘리세요.');
+ if(q.first<5*q.pitch||q.first+4*q.spacing+5*q.pitch>q.height+1e-12)a.push('5개 코일 전체가 낙하 구간에 있어야 합니다.');
+ return a;
+}
+function coilMutual(a,b,d){
+ const m=4*a*b/((a+b)**2+d*d);
+ if(m<1e-4){const k=Math.sqrt(m);return COIL_MU0*Math.sqrt(a*b)*Math.PI*k**3/16*(1+.75*m+75*m*m/128)}
+ let x=1,y=Math.sqrt(1-m),s=m/2,p=1;
+ for(let i=0;i<25;i++){const c=(x-y)/2;if(Math.abs(c)<1e-15)break;s+=p*c*c;p*=2;const next=(x+y)/2;y=Math.sqrt(x*y);x=next}
+ const K=Math.PI/(2*x),E=K*(1-s);
+ return COIL_MU0*Math.sqrt(a*b)*((2-m)*K-2*E)/Math.sqrt(m);
+}
+function coilInverse(M){
+ const a=M.map((r,i)=>[...r,...M.map((_,j)=>+(i===j))]),n=M.length;
+ for(let i=0;i<n;i++){
+  let p=i;for(let j=i+1;j<n;j++)if(Math.abs(a[j][i])>Math.abs(a[p][i]))p=j;
+  [a[i],a[p]]=[a[p],a[i]];const d=a[i][i];if(!Number.isFinite(d)||Math.abs(d)<1e-15)throw Error('인덕턴스 행렬 특이');
+  a[i]=a[i].map(v=>v/d);
+  for(let j=0;j<n;j++)if(j!==i){const k=a[j][i];a[j]=a[j].map((v,l)=>v-k*a[i][l])}
+ }
+ return a.map(r=>r.slice(n));
+}
+function coilContext(q,quality=1){
+ const key=JSON.stringify([q.area,q.turns,q.pitch,q.magD,q.magH,q.br,q.first,q.spacing,q.height,quality]),old=coilCache.get(key);
+ if(old)return old;
+ const turns=coilGeometry(q),centers=coilCenters(q),Lrow=[];
+ for(let j=0;j<COIL_N;j++){
+  let sum=0;
+  for(let i=0;i<turns.length;i++)for(let k=0;k<turns.length;k++){
+   const [a,z]=turns[i],[b,w]=turns[k];
+   sum+=coilMutual(a,b,i===k&&j===0?q.pitch*.5*Math.exp(-.25):z-w-j*q.spacing);
+  }
+  Lrow.push(sum);
+ }
+ const L=centers.map((_,i)=>centers.map((_,j)=>Lrow[Math.abs(i-j)])),inv=coilInverse(L),norm=Math.max(...inv.map(row=>row.reduce((s,v)=>s+Math.abs(v),0)));
+ // Uniformly magnetized cylinder = a continuous azimuthal surface current.
+ // Evaluate its flux through all turns; Hermite interpolation differentiates that same flux.
+ const slices=quality===1?32:64,dz=q.magH/slices,Im=q.br/COIL_MU0*dz,b=q.magD/2;
+ const h=.00025/quality,limit=Math.max(q.height,.12)+.02,n=Math.ceil(limit/h)+2;
+ const flux=new Float64Array(n),slope=new Float64Array(n);
+ if(q.br!==0){
+  const radii=turns.filter((_,i)=>i%10===0).map(t=>t[0]),offsets=[];
+  for(let k=0;k<10;k++)for(let j=0;j<slices;j++)offsets.push((j+.5)*dz-q.magH/2-(k-4.5)*q.pitch);
+  for(let i=0;i<n;i++){
+   let sum=0;const d=i*h;
+   for(const a of radii)for(const w of offsets)sum+=coilMutual(a,b,d+w);
+   flux[i]=sum*Im;
+  }
+  for(let i=1;i<n-1;i++)slope[i]=(flux[i+1]-flux[i-1])/(2*h);
+  slope[n-1]=slope[n-2];
+ }
+ const field=d=>{
+  const x=Math.abs(d)/h,i=Math.min(n-2,Math.floor(x)),u=clamp(x-i,0,1),a=flux[i],b=flux[i+1],s=slope[i]*h,t=slope[i+1]*h;
+  return [(2*u**3-3*u*u+1)*a+(u**3-2*u*u+u)*s+(-2*u**3+3*u*u)*b+(u**3-u*u)*t,Math.sign(d)*((6*u*u-6*u)*a+(3*u*u-4*u+1)*s+(-6*u*u+6*u)*b+(3*u*u-2*u)*t)/h];
+ };
+ const ctx={centers,L,inv,norm,field,slices,h};
+ if(coilCache.size>=4)coilCache.delete(coilCache.keys().next().value);
+ coilCache.set(key,ctx);return ctx;
+}
+function coilState(y,q,ctx){
+ const z=y[0],v=y[1],I=y.slice(2,7),p=ctx.centers.map(c=>ctx.field(z-c)),lambda=p.map(a=>a[0]),grad=p.map(a=>a[1]),emf=grad.map(a=>-a*v);
+ const F=I.reduce((s,x,i)=>s+x*grad[i],0),power=q.resistance*I.reduce((s,x)=>s+x*x,0),rhs=I.map((x,i)=>emf[i]-q.resistance*x);
+ const dI=ctx.inv.map(row=>row.reduce((s,l,i)=>s+l*rhs[i],0)),a=q.g+F/q.mass;
+ return {dy:[v,a,...dI,power],z,v,I,lambda,grad,emf,F,power,a};
+}
+function coilPhysics(y,q,ctx=coilContext(q,2)){
+ const s=coilState(y,q,ctx),E=.5*s.I.reduce((sum,x,i)=>sum+x*ctx.L[i].reduce((z,l,j)=>z+l*s.I[j],0),0);
+ return {dy:s.dy,x:0,y:q.height-s.z,vx:0,vy:-s.v,ax:0,ay:-s.a,en:{Ek:.5*q.mass*s.v*s.v,Eg:q.mass*q.g*(q.height-s.z),Es:E},loss:s.power,work:0,forces:[vector('중력',0,-q.mass*q.g,C.gold),vector('자기력',0,-s.F,C.cyan)],extra:{z:s.z,v:s.v,a:s.a,Fg:q.mass*q.g,Fm:s.F,currents:s.I,fluxLinkage:s.lambda,emf:s.emf,power:s.power,magneticEnergy:E}};
+}
+function simulateCoilDrop(q,quality,fieldQuality=2){
+ const ctx=coilContext(q,fieldQuality),dt=Math.min(.00025,.18/(q.resistance*ctx.norm))/quality;
+ const plus=(a,b,h)=>a.map((v,i)=>v+h*b[i]),der=y=>coilState(y,q,ctx).dy;
+ const rk=(y,h)=>{const a=der(y),b=der(plus(y,a,h/2)),c=der(plus(y,b,h/2)),d=der(plus(y,c,h));return y.map((v,i)=>v+h*(a[i]+2*b[i]+2*c[i]+d[i])/6)};
+ let y=[0,q.v0,0,0,0,0,0,0],t=0,steps=0,stopReason='time limit',relativeError=0;
+ const frames=[],E0=q.mass*q.g*q.height+.5*q.mass*q.v0*q.v0,every=Math.max(1,Math.floor(.001/dt));
+ const push=event=>{const p=coilPhysics(y,q,ctx),f={t,y:y.slice(),x:0,py:p.y,vx:0,vy:p.vy,ax:0,ay:p.ay,speed:Math.abs(y[1]),forces:p.forces,en:{...p.en,Ed:y[7],W:0},extra:p.extra,event:event||''};frames.push(f);relativeError=Math.max(relativeError,Math.abs(energyBalance(f)-E0)/Math.max(E0,1e-12))};
+ push();
+ while(t<10&&steps<65000*quality){
+  let h=Math.min(dt,10-t),next=rk(y,h);
+  if(!next.every(Number.isFinite))throw Error('코일 적분 결과가 유한하지 않습니다.');
+  if(next[0]>=q.height){
+   let lo=0,hi=h;for(let k=0;k<30;k++){let mid=(lo+hi)/2;if(rk(y,mid)[0]>=q.height)hi=mid;else lo=mid}
+   h=hi;next=rk(y,h);next[0]=q.height;stopReason='ground';
+  }
+  t+=h;y=next;steps++;if(steps%every===0||stopReason==='ground')push(stopReason==='ground'?'ground':'');
+  if(stopReason==='ground')break;
+ }
+ if(frames.at(-1).t!==t)push('');if(steps>=65000*quality&&stopReason!=='ground')stopReason='step limit';
+ return {id:'coildrop',q,frames,duration:t,dt,steps,initialEnergy:E0,relativeError,stopReason,timeScale:1,coilL:ctx.L,coilSlices:ctx.slices,coilGrid:ctx.h,bounces:[]};
+}
+// User's independent high-school estimate, never used by the numerical integrator.
+function coilPrediction(q){
+ if(Object.keys(def('coildrop')).some(k=>Math.abs(q[k]-def('coildrop')[k])>1e-12))return [];
+ const pts=[[0,0]],dt=.01;let z=0,v=0;
+ for(let k=1;k<200;k++){
+  const d=Math.min(...coilCenters(q).map(c=>Math.abs(z-c)));
+  const slope=d<.01?5:d<.02?6:2;
+  const dh=(.02*v+.001)/(2+.0098*slope*slope),next=z+dh;
+  if(next>=q.height){pts.push([(k-1)*dt+dt*(q.height-z)/dh,q.height]);break}
+  z=next;v=200*dh-v;pts.push([k*dt,z]);
+ }
+ return pts;
+}
+
 function physics(id,y,q){
+ if(id==='coildrop')return coilPhysics(y,q);
  let derivative=[],x=0,yy=0,vx=0,vy=0,ax=0,ay=0,Ek=0,Eg=0,Es=0,powerLoss=0,powerWork=0,forces=[],extra={};
  const m=q.mass||1,g=q.g||9.81;
  if(id==='freefall'||id==='impact'){
@@ -369,18 +499,19 @@ function initVector(id,q){if(id==='freefall'||id==='impact')return[q.height,q.v0
 function fallTime(h,g,m,c){h=Math.max(0,h);if(!(c>0))return Math.sqrt(2*h/g);const vt=Math.sqrt(m*g/c);return vt/g*Math.acosh(Math.exp(Math.min(700,g*h/(vt*vt))))}
 function atwoodRoots(q){const a=(q.m1-q.m2)*q.g/(q.m1+q.m2+q.mp/2),H=q.height,out=[];for(const L of [H,-H]){if(Math.abs(a)<1e-12){if(Math.abs(q.v0)>1e-12){const t=L/q.v0;if(t>0)out.push(t)}}else{const disc=q.v0*q.v0+2*a*L;if(disc>=0)for(const sg of [1,-1]){const t=(-q.v0+sg*Math.sqrt(disc))/a;if(t>1e-9)out.push(t)}}}return out}
 function duration(id,q){
- if(id==='magdrop'){const te=magdropEndTime(q);return Number.isFinite(te)?Math.min(300,te*1.2+.5):300}
+ if(id==='magdrop'){if(q.tobs>0)return Math.min(300,q.tobs);const te=magdropEndTime(q);return Number.isFinite(te)?Math.min(300,te*1.2+.5):300}
  if(id==='atwood'){const rt=atwoodRoots(q);return rt.length?Math.max(1.5,Math.min(...rt)*1.25+.5):5}
  if(id==='orbit'){const GM=G_CONST*q.M,eps=q.v0*q.v0/2-GM/q.r0;if(eps<0){const a=-GM/(2*eps);return 2*2*PI*Math.sqrt(a**3/GM)}return Math.max(10,4*q.r0/Math.max(q.v0,1))}
  if(id==='bounce'){const vy0=q.speed*Math.sin(rad(q.angle)),up=Math.max(0,vy0),t1=up/q.g+fallTime(q.height+up*up/(2*q.g),q.g,q.mass,q.drag);if(q.e>=.999)return 20;const vimp=Math.sqrt(Math.max(0,vy0*vy0+2*q.g*q.height)),slide=q.mu>0?Math.abs(q.speed*Math.cos(rad(q.angle)))/(q.mu*q.g):0;return Math.min(40,Math.max(3,(t1+2*q.e*vimp/(q.g*(1-q.e)))*1.1+1+slide*1.25+1.5))}
  if(id==='freefall'){const up=Math.max(0,q.v0);return Math.max(2,(up/q.g+fallTime(q.height+up*up/(2*q.g),q.g,q.mass,q.drag))*1.3+.5)}if((id==='projectile'||id==='composite')&&q.drag>0){const vs=Math.max(0,q.speed*Math.sin(rad(q.angle)));return Math.max(2,(vs/q.g+fallTime(q.height+vs*vs/(2*q.g),q.g,q.mass,q.drag))*1.3+1)}if(id==='impact')return Math.max(3,Math.sqrt(2*q.height/q.g)+2.8);if(id==='projectile'||id==='composite')return Math.max(2,(q.speed*Math.sin(rad(q.angle))+Math.sqrt((q.speed*Math.sin(rad(q.angle)))**2+2*q.g*q.height))/q.g*1.6+1);if(id==='spring')return Math.min(30,Math.max(5,3*2*PI*Math.sqrt(q.mass/q.k)));if(id==='pendulum')return Math.min(30,Math.max(5,3*2*PI*Math.sqrt(q.length/q.g)));if(id==='incline')return 12;return 7}
 function dtFor(id,q){
- if(id==='magdrop'){const tau=q.mass/q.k,te=magdropEndTime(q),T=Number.isFinite(te)?te:300;return clamp(Math.max(tau/10,T/40000),1e-6,Math.min(.01,tau))}
+ if(id==='magdrop'){const tau=q.mass/q.k,te=magdropEndTime(q),T=q.tobs>0?q.tobs:(Number.isFinite(te)?te:300);return clamp(Math.max(tau/10,T/40000),1e-6,Math.min(.01,tau))}
  if(id==='orbit'){const GM=G_CONST*q.M,r=q.r0,v=q.v0,L=r*v*Math.cos(rad(q.angle)),eps=v*v/2-GM/r;let rp=r,roots=[];const A=eps,B=GM,C0=-L*L/2;if(Math.abs(A)<1e-30){if(B>0)roots=[-C0/B]}else{const disc=B*B-4*A*C0;if(disc>=0)roots=[(-B+Math.sqrt(disc))/(2*A),(-B-Math.sqrt(disc))/(2*A)]}roots=roots.filter(z=>z>0&&z<=r*(1+1e-9));if(roots.length)rp=Math.min(r,...roots);let dt=Math.pow(Math.max(rp,1),1.5)/Math.sqrt(GM)/40;if(eps<0){const a=-GM/(2*eps);dt=Math.min(dt,2*PI*Math.sqrt(a**3/GM)/800)}return clamp(dt,1e-6,1e6)}
  if(id==='impact')return clamp(Math.sqrt(q.mass/q.k)/78,.0001,.002);if(id==='spring')return clamp(2*PI*Math.sqrt(q.mass/q.k)/190,.0004,.015);if(id==='pendulum')return clamp(2*PI*Math.sqrt(q.length/q.g)/190,.0005,.014);return .009}
 function advanceRK4(id,y,q,dt){const plus=(a,b,s)=>a.map((v,i)=>v+s*b[i]);const k1=physics(id,y,q).dy,k2=physics(id,plus(y,k1,dt/2),q).dy,k3=physics(id,plus(y,k2,dt/2),q).dy,k4=physics(id,plus(y,k3,dt),q).dy;return y.map((v,i)=>v+dt*(k1[i]+2*k2[i]+2*k3[i]+k4[i])/6)}
 function makeFrame(id,q,t,y,Ed,W,extraEvent){const p=physics(id,y,q);return {t,y:y.slice(),x:p.x,py:p.y,vx:p.vx,vy:p.vy,ax:p.ax,ay:p.ay,speed:Math.hypot(p.vx,p.vy),forces:p.forces,en:{...p.en,Ed,W},extra:p.extra,event:extraEvent||''}}
 function simulate(id,q,quality=1){
+ if(id==='coildrop')return simulateCoilDrop(q,quality);
  const frames=[],maxT=Math.min(id==='orbit'?1e9:id==='magdrop'?300:50,duration(id,q)),dt=dtFor(id,q)/quality,maxSteps=65000*quality,initial=initVector(id,q),y0=initial.slice();let y=initial.slice(),t=0,steps=0,Ed=0,W=0,collided=false,collisionT=null,eventData=null;
  function push(event=''){frames.push(makeFrame(id,q,t,y,Ed,W,event))}
  push();const energy0=energyBalance(frames[0]);
@@ -430,6 +561,7 @@ function frameAt(r,t){const a=r.frames;if(!a.length)return null;if(t<=a[0].t)ret
 function evalValidation(id,q){const issues=[],warnings=[],checks=[],rules=MODELS[id]?.params||[];
  if(!hasModel(id))issues.push('지원하지 않는 물리 모델입니다.');
  for(const d of rules){const v=q[d.key];if(!Number.isFinite(v)||v<d.min||v>d.max)issues.push(`${d.label}: 허용 범위 ${d.min} ~ ${d.max} ${d.unit}`)}
+ if(id==='coildrop'&&!issues.length){issues.push(...coilIssues(q));warnings.push('원통 자석의 균일 자화와 축 정렬, 코일의 고정 저항을 가정한 수치 모델입니다. 실제 장치의 측정값은 아닙니다.');}
  if(id==='incline'&&q.muS<q.muK)issues.push('정지 마찰계수가 운동 마찰계수보다 작습니다. 이 모델에서는 정지 마찰계수가 운동 마찰계수 이상이어야 합니다.');
  if(id==='freefall'&&q.height===0&&q.v0<=0)issues.push('지면 높이에서 이미 정지하거나 아래로 향합니다. 초기 높이 또는 속도를 수정하세요.');
  if((id==='projectile'||id==='composite'||id==='bounce')&&q.height===0&&q.speed*Math.sin(rad(q.angle))<=0)issues.push('지면에서 위쪽으로 출발하지 않습니다. 초기 높이 또는 발사각을 수정하세요.');
@@ -444,7 +576,7 @@ function evalValidation(id,q){const issues=[],warnings=[],checks=[],rules=MODELS
   if(q.mass/q.k<1e-4)issues.push('시간 상수 τ = m/k 가 0.1 ms보다 작아 수치 계산이 불안정해요. 질량을 키우거나 k를 줄이세요.');
   if(q.magH>q.tubeL)warnings.push('자석 높이가 구리관 길이보다 길어요.');
   warnings.push('자기력 계수 k는 입력한 값을 그대로 써요. 자석·구리관 사양으로 계산한 값이 아니에요.');
-  if(!issues.length){const te=magdropEndTime(q),tau=q.mass/q.k;if(!Number.isFinite(te)||te>300)warnings.push('300초 안에 관을 통과하지 못해 중간에서 계산이 끝나요.');else if(te<3*tau&&q.v0<=q.mass*q.g/q.k)warnings.push(`관이 짧아 속도가 종단 속도의 95%에 이르기 전에 낙하가 끝나요 (τ = ${fmt(tau,4)} s, 낙하 시간 ${fmt(te,3)} s).`)}
+  if(!issues.length){const te=magdropEndTime(q),tau=q.mass/q.k;if(q.tobs>0){if(te<q.tobs)warnings.push(`자석이 관 끝에 먼저 도달해서 관찰 시간 ${fmt(q.tobs,3)} s보다 일찍(${fmt(te,3)} s) 계산이 끝나요. 관 길이를 늘려 보세요.`)}else if(!Number.isFinite(te)||te>300)warnings.push('300초 안에 관을 통과하지 못해 중간에서 계산이 끝나요.');else if(te<3*tau&&q.v0<=q.mass*q.g/q.k)warnings.push(`관이 짧아 속도가 종단 속도의 95%에 이르기 전에 낙하가 끝나요 (τ = ${fmt(tau,4)} s, 낙하 시간 ${fmt(te,3)} s).`)}
  }
  if(issues.length)return {ok:false,issues,warnings,checks,r:null};
  try{
@@ -453,6 +585,7 @@ function evalValidation(id,q){const issues=[],warnings=[],checks=[],rules=MODELS
   const convergence=Math.max(0,...errs),bal=r.relativeError;checks.push({ok:convergence<.02,text:`시간 간격을 절반으로 줄인 계산의 상태 차이: ${(100*convergence).toFixed(3)}% (상대 척도)`});
   checks.push({ok:bal<.02,text:`에너지 수지 최대 상대 오차: ${(100*bal).toFixed(3)}%`});
   {const th=getTheory(r);if(th&&th.items.length){const mx=Math.max(...th.items.map(i=>i.err));checks.push({ok:true,text:`이론값 비교(${th.items.length}개 항목): 최대 오차 ${fmt(mx*100,4)}%`});if(mx>.02)warnings.push('이론값과 2% 이상 차이가 납니다. 계산 간격이나 조건을 확인하세요.')}}
+  if(id==='coildrop'){if(r.stopReason!=='ground'||rFine.stopReason!=='ground')issues.push('계산 한도 안에 낙하가 완료되지 않았습니다.');const e=Math.abs(r.duration-rFine.duration)/Math.max(rFine.duration,1e-12);checks.push({ok:e<.002,text:'낙하 시간 수렴 차이: '+fmt(e*100,5)+'%'});const rc=simulateCoilDrop(q,1,1),ce=Math.abs(r.duration-rc.duration)/Math.max(r.duration,1e-12);checks.push({ok:rc.stopReason==='ground'&&ce<.002,text:'자석·선속 공간 분할 수렴 차이: '+fmt(ce*100,5)+'%'});}
   if(r.steps>=65000)issues.push('허용 계산 단계 수를 초과했습니다.');
   if(id==='impact'&&r.penetrationMax>q.thickness){issues.push(`최대 압축 ${fmt(r.penetrationMax)}m가 완충층 두께 ${fmt(q.thickness)}m를 초과했습니다. 이 접촉 모델로 신뢰할 수 없어 실행을 보류합니다.`);}
   if(id==='impact'&&bal>.02)warnings.push('충돌 모델에서 에너지 수지가 충분히 일치하지 않습니다. 감쇠·강성이나 적분 간격을 조정하세요.');
@@ -497,7 +630,7 @@ function commandCore(command){
   const model=payload.model;if(!hasModel(model))throw Error('지원하지 않는 model: '+String(model));
   const params=checkedParams(model,payload.parameters||{},null,false);if(payload.compare===true)stashCompare();
   if(payload.title!=null&&(typeof payload.title!=='string'||payload.title.length>120))throw Error('title은 최대 120자 문자열이어야 합니다.');
-  const draft={model,params,title:payload.title||MODELS[model].name,raw:typeof payload.description==='string'?payload.description.slice(0,1000):'',assumptions:Array.isArray(payload.assumptions)?payload.assumptions.filter(x=>typeof x==='string').slice(0,16):[],ai:sanitizeAi(payload.ai),aiSet:payload.ai?Object.keys(payload.parameters||{}):[]};
+  const draft={model,params,title:payload.title||MODELS[model].name,raw:typeof payload.description==='string'?payload.description.slice(0,1000):'',assumptions:Array.isArray(payload.assumptions)?payload.assumptions.filter(x=>typeof x==='string').slice(0,16):[],ai:sanitizeAi(payload.ai),aiSet:payload.ai?Object.keys(payload.parameters||{}):[],virtual:payload.virtual===true};
   applyDraft(draft);showScreen('chat');
   addBubble($('chatMessages'),'assistant',`${draft.title} 실험 설계안을 만들었어요. 사전 검토에서 조건을 확인하세요.`,'');
   notifyState();return {model,version:S.version};
@@ -555,6 +688,7 @@ function makePreview(id,q){let scene='',label='실험 모델 미리보기';const
  else if(id==='pendulum'){let th=rad(q.theta0),x=300+165*Math.sin(th),y=50+165*Math.cos(th);scene=`<circle cx="300" cy="50" r="9" fill="#bcd3e8"/><path d="M300 50V220" stroke="#456b8b" stroke-width="2" stroke-dasharray="5 6"/><line x1="300" y1="50" x2="${x}" y2="${y}" stroke="#bedaf0" stroke-width="4"/><circle cx="${x}" cy="${y}" r="21" fill="${C.cyan}"/><text x="360" y="65" fill="white" font-size="16">θ₀ = ${fmt(q.theta0)}°</text>`}
  else if(id==='incline'){const a=rad(q.angle),tn=Math.tan(a),W=tn>0?Math.min(395,174/tn):395,H=W*tn,bx=95+.8*W,by=254-.8*H,cx=bx-21*Math.sin(a),cy=by-21*Math.cos(a);scene=`<path d="M95 254L${95+W} ${254-H}V254Z" fill="#173953" stroke="#82acc3" stroke-width="4"/><rect x="${cx-20}" y="${cy-20}" width="40" height="40" rx="5" fill="${C.cyan}" transform="rotate(${-q.angle} ${cx} ${cy})"/><text x="${Math.max(110,95+W-90)}" y="280" fill="white" font-size="16">θ = ${fmt(q.angle)}°</text>`}
  else if(id==='atwood'){scene=`<line x1="300" y1="20" x2="300" y2="70" stroke="#91a9bd" stroke-width="6"/><circle cx="300" cy="100" r="34" fill="#173953" stroke="#a9cbe0" stroke-width="4"/><circle cx="300" cy="100" r="5" fill="#bcd3e8"/><line x1="266" y1="100" x2="266" y2="196" stroke="#d3e4f1" stroke-width="3"/><line x1="334" y1="100" x2="334" y2="170" stroke="#d3e4f1" stroke-width="3"/><rect x="241" y="196" width="50" height="50" rx="6" fill="${C.cyan}"/><rect x="311" y="170" width="46" height="46" rx="6" fill="${C.purple}"/><text x="216" y="226" fill="white" font-size="15" text-anchor="end">m₁ ${fmt(q.m1)} kg</text><text x="368" y="198" fill="white" font-size="15">m₂ ${fmt(q.m2)} kg</text><line x1="150" y1="262" x2="450" y2="262" stroke="#91aac0" stroke-width="5"/>`}
+ else if(id==='coildrop'){scene=coilScene(q,0,300,55,275,1.6);}
  else if(id==='magdrop'){const cu=scr('#b9794a'),ed=scr('#8d5a34'),eg=scr('#2b2f33');scene=`<rect x="250" y="40" width="22" height="230" fill="${cu}" stroke="${ed}" stroke-width="2"/><rect x="328" y="40" width="22" height="230" fill="${cu}" stroke="${ed}" stroke-width="2"/><rect x="272" y="86" width="56" height="26" fill="${scr('#c8473d')}" stroke="${eg}" stroke-width="2"/><rect x="272" y="112" width="56" height="26" fill="${scr('#3f6fb3')}" stroke="${eg}" stroke-width="2"/><path d="M300 150v60l-8-12m8 12 8-12" stroke="${C.gold}" stroke-width="3" fill="none"/><text x="372" y="110" fill="white" font-size="15">m = ${fmt(q.mass*1000)} g</text><text x="372" y="136" fill="#aac8da" font-size="15">k = ${q.k>0?fmt(q.k)+' kg/s':'미확보'}</text><text x="372" y="162" fill="#aac8da" font-size="15">관 길이 ${fmt(q.tubeL*100)} cm</text>`}
  else if(id==='orbit'){scene=`<ellipse cx="300" cy="170" rx="190" ry="100" fill="none" stroke="${C.green}" stroke-dasharray="7 6" stroke-width="2.5"/><circle cx="300" cy="170" r="30" fill="#1f5f8f" stroke="#7fc4ee" stroke-width="3"/><circle cx="490" cy="170" r="10" fill="${C.cyan}" stroke="#fff" stroke-width="2"/><path d="M490 155v-60l-8 12m8-12 8 12" stroke="${C.gold}" stroke-width="3" fill="none"/><text x="120" y="38" fill="white" font-size="15">r₀ = ${fmt(q.r0)} m · v₀ = ${fmt(q.v0)} m/s</text>`}
  else if(id==='bounce'){scene=`<line x1="30" y1="262" x2="570" y2="262" stroke="#91aac0" stroke-width="5"/><circle cx="90" cy="80" r="17" fill="${C.cyan}"/><path d="M107 82C190 90 215 255 255 255C280 150 300 150 320 255C340 200 350 200 362 255" fill="none" stroke="${C.green}" stroke-dasharray="7 6" stroke-width="3"/><text x="300" y="58" fill="white" font-size="16">h = ${fmt(q.height)} m, e = ${fmt(q.e)}</text>`}
@@ -578,6 +712,7 @@ function renderAiUnderstand(){
 }
 function paperTag(key){
  const d=S.draft;if(!d||d.model!=='magdrop')return'';const v=d.params[key];
+ if(d.virtual){if(d.userSet?.includes(key))return'<span class="ptag user">직접 수정</span>';if(key==='moment'||key==='flux')return v>0?'<span class="ptag user">직접 입력</span>':'<span class="ptag miss">미확보</span>';return['mass','k','g','z0','v0','tobs'].includes(key)?'<span class="ptag virt">예시 조건</span>':'<span class="ptag virt">그림용 가상 값</span>'}
  if(key==='k'||key==='moment'||key==='flux')return v>0?'<span class="ptag user">직접 입력</span>':'<span class="ptag miss">미확보</span>';
  if(key==='z0'||key==='v0')return'<span class="ptag paper">기본 실험 설정</span>';
  if(key in PAPER_BASE)return Math.abs(v-PAPER_BASE[key])<=1e-9*Math.max(Math.abs(v),Math.abs(PAPER_BASE[key]),1e-12)?'<span class="ptag paper">논문 기준값</span>':'<span class="ptag user">내 장치 값</span>';
@@ -588,7 +723,8 @@ function paramField(id,d,q){
  const unitHtml=d.units?`<select class="select mini unitsel" data-u="${d.key}" aria-label="${esc(d.label)} 단위">${d.units.map((u,i)=>`<option value="${i}" ${i===unitIdx(id,d)?'selected':''}>${esc(u[0])}</option>`).join('')}</select>`:`<span class="unit">${esc(d.unit)}</span>`;
  return `<div class="field"><label for="param_${d.key}">${labelHtml(d,d.key)}</label><div class="fieldrow"><input id="param_${d.key}" class="input" type="number" step="any" data-q="${d.key}" value="${d.missingZero&&!(q[d.key]>0)?'':inVal(q[d.key]/unitFac(id,d))}" ${d.missingZero?'placeholder="미확보 — 입력 필요"':''}>${unitHtml}</div></div>`;
 }
-function reviewDisplay(){if(!S.draft){toast('예시 실험을 고르거나 직접 실험 설정으로 실험을 먼저 구성하세요.',true);return}pause();const {model:id,params:q}=S.draft,m=MODELS[id];showScreen('review');renderAiUnderstand();{const box=$('reviewParams');box.classList.toggle('params-grid',!m.groups);box.innerHTML=m.groups?m.groups.map(g=>`<details class="pgroup" ${g.open&&!(g.mobileClosed&&window.matchMedia?.('(max-width:600px)')?.matches)?'open':''}><summary>${esc(g.title)}${g.note?` <small>${esc(g.note)}</small>`:''}</summary><div class="params-grid">${g.keys.map(k=>paramField(id,m.params.find(p=>p.key===k),q)).join('')}</div>${g.html||''}</details>`).join(''):m.params.map(d=>paramField(id,d,q)).join('')}
+function renderVirtualCard(){const el=$('virtualCard'),d=S.draft;if(!d?.virtual||d.model!=='magdrop'){el.classList.add('hidden');el.innerHTML='';return}el.classList.remove('hidden');el.innerHTML='<div class="panel-title"><span>가상 예시 조건</span></div><p class="virt-note">계산과 그래프를 확인하기 위해 정한 <b>가상의 값</b>이에요. <b>실제 구리관 실험에서 측정한 값이 아니에요.</b> 질량 0.01 kg, 중력가속도 10 m/s², k = 0.5 N·s/m, 초기 위치 0 m, 초기 속도 0 m/s, 관찰 시간 5 s가 예시 조건이고, 구리관 길이(1.5 m)와 자석·관의 치수는 자석이 관찰 시간 동안 관 안에 있도록 그림용으로 정한 값이에요.</p>'}
+function reviewDisplay(){if(!S.draft){toast('예시 실험을 고르거나 직접 실험 설정으로 실험을 먼저 구성하세요.',true);return}pause();const {model:id,params:q}=S.draft,m=MODELS[id];showScreen('review');renderAiUnderstand();renderVirtualCard();{const box=$('reviewParams');box.classList.toggle('params-grid',!m.groups);box.innerHTML=m.groups?m.groups.map(g=>`<details class="pgroup" ${g.open&&!(g.mobileClosed&&window.matchMedia?.('(max-width:600px)')?.matches)?'open':''}><summary>${esc(g.title)}${g.note?` <small>${esc(g.note)}</small>`:''}</summary><div class="params-grid">${g.keys.map(k=>paramField(id,m.params.find(p=>p.key===k),q)).join('')}</div>${g.html||''}</details>`).join(''):m.params.map(d=>paramField(id,d,q)).join('')}
  $('reviewPhysics').innerHTML=`<div class="model-facts"><div class="fact"><b>실험 모델</b><br>${esc(m.name)} — ${esc(m.summary)}</div><div class="fact"><b>작용하는 힘</b><br>${esc(m.forces.join(' · '))}</div><div class="fact"><b>지배방정식</b><div class="equation">${esc(m.eq)}</div></div><div class="fact"><b>계산 가정</b><br>질점/이상 모델 · 표준 SI 단위 · 모델별 접촉 및 운동 조건</div>${m.notes||''}</div>`;
  $('reviewEnergy').innerHTML=`<div class="energy-tags">${m.energy.map(s=>`<span>${esc(s)}</span>`).join('')}</div><p class="data-note">총 에너지 검증은 운동·위치·탄성·소산 에너지와 외력이 한 일을 분리해 비교합니다. 모델에 없는 에너지 항은 0으로 취급합니다.</p>`;
  $('reviewPreview').innerHTML=makePreview(id,q);
@@ -605,7 +741,7 @@ function drawWorld(time){if(!S.result)return;const r=S.result,q=r.q,id=r.id,f=fr
  const {maxH,minY,xmin,xmax,ymax,xamp,maxR,zmin,zmax}=r.sceneBounds||(r.sceneBounds=computeSceneBounds(r));
  const MG=id==='magdrop'?(()=>{const L=q.tubeL,zTop=Math.min(0,zmin)-.08*L,zBot=Math.max(L,zmax)+.08*L,sy=370/(zBot-zTop);return{sy,Y:z=>70+(z-zTop)*sy}})():null;
  const incG=id==='incline'?(()=>{const tn=Math.tan(rad(q.angle)),W=tn>0?Math.min(660,335/tn):660;return{W,H:W*tn}})():null;
- const mapPos=a=>{switch(id){case'freefall':case'impact':return [500,410-((a.y[0]-minY)/Math.max(1,maxH-minY))*320-18];case'projectile':case'composite':case'bounce':return [80+(a.x-xmin)/Math.max(1,xmax-xmin)*840,410-a.py/ymax*300];case'incline':{const s=clamp(a.y[0]/q.distance,0,1);return[160+incG.W*(1-s),445-incG.H*(1-s)]}case'orbit':return[500+a.x/maxR*215,252-a.py/maxR*215];case'magdrop':return[500,MG.Y(a.y[0])];case'atwood':return[458,465-a.extra.h1*(145/Math.max(q.height,.01))-23];case'spring':return[510+a.y[0]/Math.max(.05,xamp*1.15)*170,277];case'pendulum':return[500+300*Math.sin(a.y[0]),70+300*Math.cos(a.y[0])];case'collision':return[80+(a.y[0]-xmin)/(xmax-xmin)*840,356];default:return[500,250]}};
+ const mapPos=a=>{switch(id){case'freefall':case'impact':return [500,410-((a.y[0]-minY)/Math.max(1,maxH-minY))*320-18];case'projectile':case'composite':case'bounce':return [80+(a.x-xmin)/Math.max(1,xmax-xmin)*840,410-a.py/ymax*300];case'incline':{const s=clamp(a.y[0]/q.distance,0,1);return[160+incG.W*(1-s),445-incG.H*(1-s)]}case'orbit':return[500+a.x/maxR*215,252-a.py/maxR*215];case'coildrop':return[500,70+370*a.y[0]/q.height];case'magdrop':return[500,MG.Y(a.y[0])];case'atwood':return[458,465-a.extra.h1*(145/Math.max(q.height,.01))-23];case'spring':return[510+a.y[0]/Math.max(.05,xamp*1.15)*170,277];case'pendulum':return[500+300*Math.sin(a.y[0]),70+300*Math.cos(a.y[0])];case'collision':return[80+(a.y[0]-xmin)/(xmax-xmin)*840,356];default:return[500,250]}};
  const P=mapPos(f),poly=(points,color,width=2,dash='')=>`<polyline points="${points}" fill="none" stroke="${color}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
  let out='<defs><marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>';
  if(grid){for(let x=0;x<=1000;x+=50)out+=`<line x1="${x}" y1="0" x2="${x}" y2="505" stroke="#28506a" opacity=".22"/>`;for(let y=0;y<=505;y+=50)out+=`<line x1="0" y1="${y}" x2="1000" y2="${y}" stroke="#28506a" opacity=".22"/>`}
@@ -614,6 +750,7 @@ function drawWorld(time){if(!S.result)return;const r=S.result,q=r.q,id=r.id,f=fr
  else if(id==='incline')out+=`<path d="M${160+incG.W} ${445-incG.H}L160 445L${160+incG.W} 445Z" fill="#17415b" opacity=".85" stroke="#90afbe" stroke-width="4"/><text x="${100+incG.W}" y="470" fill="#bcd7e7" font-size="17">θ = ${fmt(q.angle)}°</text>`;
  else if(id==='spring'){out+='<line x1="80" y1="105" x2="80" y2="435" stroke="#94a6b6" stroke-width="9"/><line x1="510" y1="140" x2="510" y2="417" stroke="#567995" stroke-dasharray="6 6" stroke-width="2"/>';const sp=[];for(let i=0;i<=26;i++){const xx=85+(P[0]-105)*i/26,yy=277+(i===0||i===26?0:(i%2?-17:17));sp.push(`${xx.toFixed(1)},${yy}`)}out+=poly(sp.join(' '),C.cyan,4)}
  else if(id==='pendulum'){out+='<circle cx="500" cy="70" r="9" fill="#deeefa"/>';out+=`<line x1="500" y1="70" x2="${P[0]}" y2="${P[1]}" stroke="#b8cada" stroke-width="4"/><line x1="500" y1="70" x2="500" y2="390" stroke="#486d86" stroke-dasharray="6 7" stroke-width="2"/>`}
+ else if(id==='coildrop'){out+=coilScene(q,f.extra.z,500,70,440,2.0,f.extra.currents)}
  else if(id==='magdrop'){
   const cx=500,Wout=96,Win=Math.min(Wout*q.tubeDin/magOD(q),Wout-18),yT=MG.Y(0),yB=MG.Y(q.tubeL),wall=(Wout-Win)/2,cu=scr('#b9794a'),cuE=scr('#8d5a34'),ink=scr('#5b665f');
   out+=`<rect x="${cx-Wout/2}" y="${yT.toFixed(1)}" width="${wall}" height="${(yB-yT).toFixed(1)}" fill="${cu}" stroke="${cuE}" stroke-width="2"/><rect x="${cx+Win/2}" y="${yT.toFixed(1)}" width="${wall}" height="${(yB-yT).toFixed(1)}" fill="${cu}" stroke="${cuE}" stroke-width="2"/>`;
@@ -625,7 +762,7 @@ function drawWorld(time){if(!S.result)return;const r=S.result,q=r.q,id=r.id,f=fr
  }
  else if(id==='orbit'){const cr=Math.max(9,q.R/maxR*215);out+=`<circle cx="500" cy="252" r="${cr.toFixed(1)}" fill="#1f5f8f" stroke="#7fc4ee" stroke-width="3"/><text x="500" y="${(252+cr+20).toFixed(0)}" text-anchor="middle" fill="#9cc7e2" font-size="14">중심 천체</text>`}
  else if(id==='collision')out+='<line x1="45" y1="373" x2="955" y2="373" stroke="#8ba2b6" stroke-width="5"/>';
- if(trail&&!['collision','atwood','magdrop'].includes(id)){const stride=Math.max(1,Math.ceil(fs.length/300));const pts=[];for(let i=0;i<fs.length;i+=stride){const z=fs[i];if(z.t>time+1e-9)break;pts.push(mapPos(z).map(fmtXY).join(','))}pts.push(P.join(','));if(pts.length>1)out+=poly(pts.join(' '),'#347eab',2,'5 6')}
+ if(trail&&!['collision','atwood','magdrop','coildrop'].includes(id)){const stride=Math.max(1,Math.ceil(fs.length/300));const pts=[];for(let i=0;i<fs.length;i+=stride){const z=fs[i];if(z.t>time+1e-9)break;pts.push(mapPos(z).map(fmtXY).join(','))}pts.push(P.join(','));if(pts.length>1)out+=poly(pts.join(' '),'#347eab',2,'5 6')}
  if(S.ghost){const interval=Number($('ghostInterval').value),total=Math.floor(r.duration/interval);const every=Math.max(1,Math.ceil((total+1)/130));for(let k=0;k<=total;k+=every){const sT=k*interval,z=frameAt(r,sT),pt=mapPos(z);out+=`<g class="ghost-dot" data-time="${sT.toFixed(5)}" style="cursor:pointer"><circle cx="${pt[0]}" cy="${pt[1]}" r="10" fill="${C.green}" opacity=".22"/><circle cx="${pt[0]}" cy="${pt[1]}" r="5" fill="${C.green}" opacity=".7"/><title>${fmt(sT,2)}초 잔상 — 눌러 물리량 보기</title></g>`}}
  const mobNow=!!window.matchMedia?.('(max-width:600px)').matches;let vbL=0,vbR=1000;if(mobNow&&(id==='orbit'||id==='atwood'||id==='magdrop')){vbL=250;vbR=750}else if(mobNow&&id!=='collision'){vbL=clamp(P[0]-250,0,500);vbR=vbL+500}
  const placed=[];
@@ -653,6 +790,8 @@ function drawWorld(time){if(!S.result)return;const r=S.result,q=r.q,id=r.id,f=fr
     for(const [c,W,T,net] of [[c1,q.m1*q.g,f.extra.T1,q.m1*f.extra.a],[c2,q.m2*q.g,f.extra.T2,-q.m2*f.extra.a]]){
      if(mode!=='net'){out+=arrow(c[0]+14,c[1],c[0]+14,c[1]+Lf(W),C.gold,'mg');out+=arrow(c[0]-14,c[1],c[0]-14,c[1]-Lf(T),C.cyan,'T')}
      if(mode!=='individual'&&Math.abs(net)>1e-8)out+=arrow(c[0],c[1],c[0],c[1]+Math.sign(net)*Lf(Math.abs(net)),C.white,'ΣF')}}}
+ }else if(id==='coildrop'){
+  if(vectors){const e=f.extra,xx=500+Math.sqrt(q.area/Math.PI)*370/q.height*2+85;const maxF=Math.max(Math.abs(e.Fm),e.Fg,1e-12);const drawF=(F,x,col,lab)=>Math.abs(F)<1e-7?'':arrow(x,P[1],x,P[1]+Math.sign(F)*(35+65*Math.sqrt(Math.abs(F)/maxF)),col,lab);if(Math.abs(e.v)>1e-8)out+=arrow(xx,P[1],xx,P[1]+Math.sign(e.v)*55,C.green,'v');if(mode!=='none'){if(mode!=='net'){out+=drawF(e.Fg,xx+34,C.gold,'중력');out+=drawF(e.Fm,xx+70,C.cyan,'자기력')}if(mode!=='individual')out+=drawF(e.Fg+e.Fm,xx+105,C.white,'ΣF')}}
  }else if(id==='magdrop'){
   const cx=500,Wout=96,Win=Math.min(Wout*q.tubeDin/magOD(q),Wout-18),Wm=Win*Math.min(1,q.magD/q.tubeDin)*.94,Hm=clamp(q.magH*MG.sy,34,86),my=MG.Y(f.extra.z),edge=scr('#2b2f33'),white=scr('#ffffff');
   out+=`<rect x="${(cx-Wm/2).toFixed(1)}" y="${(my-Hm/2).toFixed(1)}" width="${Wm.toFixed(1)}" height="${(Hm/2).toFixed(1)}" fill="${scr('#c8473d')}" stroke="${edge}" stroke-width="2"/><rect x="${(cx-Wm/2).toFixed(1)}" y="${my.toFixed(1)}" width="${Wm.toFixed(1)}" height="${(Hm/2).toFixed(1)}" fill="${scr('#3f6fb3')}" stroke="${edge}" stroke-width="2"/><text x="${cx}" y="${(my-Hm/4+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="${white}">N</text><text x="${cx}" y="${(my+Hm/4+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="${white}">S</text>`;
@@ -684,25 +823,57 @@ function drawWorld(time){if(!S.result)return;const r=S.result,q=r.q,id=r.id,f=fr
  if(mobile&&(id==='orbit'||id==='atwood'||id==='magdrop'))$('world').setAttribute('viewBox','250 0 500 505');else if(mobile&&id!=='collision'){const left=clamp(P[0]-250,0,500);$('world').setAttribute('viewBox',`${left} 0 500 505`)}else $('world').setAttribute('viewBox','0 0 1000 505');
  $('world').innerHTML=out;const net=forceTotal(f.forces);
  $('forceReadout').innerHTML=(id==='magdrop'?magReadout(f):id==='collision'?'<span>충돌력: 순간 충격량만 계산 (접촉시간 미정)</span>':f.forces.map(z=>`<span style="color:${z.color}">${esc(z.name)} ${fmt(z.mag)} N</span>`).join('')+`<strong>ΣF ${fmt(Math.hypot(net.fx,net.fy))} N</strong>`+(id==='atwood'?`<span>물체 2 장력 ${fmt(f.extra.T2)} N</span>`:''));
- $('simHud').innerHTML=id==='magdrop'?magHud(f,r):`<div><span>시간</span><b>${fmt(f.t,2)} s</b></div><div><span>${id==='collision'?'A 속력':'속력'}</span><b>${fmt(f.speed)} m/s</b></div><div><span>가속도</span><b>${fmt(Math.hypot(f.ax,f.ay))} m/s²</b></div><div><span>운동에너지</span><b>${fmt(f.en.Ek)} J</b></div><div><span>알짜힘</span><b>${id==='collision'?'충격량 참조':fmt(Math.hypot(net.fx,net.fy))+' N'}</b></div>${r.timeScale>1?`<div><span>재생 배속</span><b>×${fmt(r.timeScale,0)}</b></div>`:''}`;
- if(S.snapTime!==null){const z=frameAt(r,S.snapTime);$('snapshotCard').classList.remove('hidden');$('snapshotCard').innerHTML=`<button class="btn ghost sm" id="closeSnap">✕</button><strong>⏱ ${fmt(z.t,3)} s 순간 분석</strong><br>위치 ${id==='collision'?`A ${fmt(z.extra.x1)}m · B ${fmt(z.extra.x2)}m`:(id==='magdrop'?`z = ${fmt(z.extra.z,4)} m (아래쪽 +)`:`(${fmt(z.x)}, ${fmt(z.py)}) m`)}<br>속력 ${fmt(z.speed)} m/s<br>가속도 ${fmt(Math.hypot(z.ax,z.ay))} m/s²<br>운동 ${fmt(z.en.Ek)} J<br>위치 ${fmt(z.en.Eg)} J<br>탄성 ${fmt(z.en.Es)} J<br>소산(누적) ${fmt(z.en.Ed)} J`;$('closeSnap').onclick=()=>{S.snapTime=null;$('snapshotCard').classList.add('hidden')}}else $('snapshotCard').classList.add('hidden');updateChartCursor()}
+ $('simHud').innerHTML=id==='coildrop'?`<div><span>시간</span><b>${fmt(f.t,4)} s</b></div><div><span>위치</span><b>${fmt(f.py,4)} m</b></div><div><span>속력</span><b>${fmt(f.speed,4)} m/s</b></div><div><span>자기력 (아래쪽 +)</span><b>${fmt(f.extra.Fm,4)} N</b></div><div><span>누적 저항열</span><b>${fmt(f.en.Ed,5)} J</b></div><div><span>코일 자기장 에너지</span><b>${fmt(f.en.Es,6)} J</b></div>`:id==='magdrop'?magHud(f,r):`<div><span>시간</span><b>${fmt(f.t,2)} s</b></div><div><span>${id==='collision'?'A 속력':'속력'}</span><b>${fmt(f.speed)} m/s</b></div><div><span>가속도</span><b>${fmt(Math.hypot(f.ax,f.ay))} m/s²</b></div><div><span>운동에너지</span><b>${fmt(f.en.Ek)} J</b></div><div><span>알짜힘</span><b>${id==='collision'?'충격량 참조':fmt(Math.hypot(net.fx,net.fy))+' N'}</b></div>${r.timeScale>1?`<div><span>재생 배속</span><b>×${fmt(r.timeScale,0)}</b></div>`:''}`;
+ if(S.snapTime!==null){const z=frameAt(r,S.snapTime);$('snapshotCard').classList.remove('hidden');$('snapshotCard').innerHTML=`<button class="btn ghost sm" id="closeSnap">✕</button><strong>⏱ ${fmt(z.t,3)} s 순간 분석</strong><br>위치 ${id==='collision'?`A ${fmt(z.extra.x1)}m · B ${fmt(z.extra.x2)}m`:(id==='magdrop'?`z = ${fmt(z.extra.z,4)} m (아래쪽 +)`:`(${fmt(z.x)}, ${fmt(z.py)}) m`)}<br>속력 ${fmt(z.speed)} m/s<br>가속도 ${fmt(Math.hypot(z.ax,z.ay))} m/s²<br>운동 ${fmt(z.en.Ek)} J<br>위치 ${fmt(z.en.Eg)} J<br>탄성 ${fmt(z.en.Es)} J<br>소산(누적) ${fmt(z.en.Ed)} J`;$('closeSnap').onclick=()=>{S.snapTime=null;$('snapshotCard').classList.add('hidden')}}else $('snapshotCard').classList.add('hidden');updateChartCursor();if(id==='magdrop')updateMagCalcLive(f,r)}
 function fmtXY(v){return Number(v).toFixed(1)}
 function pause(){S.playToken++;cancelAnimationFrame(S.anim);S.playing=false;$('playPlayback').textContent='▶ 재생'}
 function play(){if(!S.result||S.playing)return;const dur=S.result.duration;if(S.currentTime>=dur-.001)drawWorld(0);S.playing=true;$('playPlayback').textContent='▶ 재생 중';const token=++S.playToken,startT=S.currentTime,rate=Number($('rateSelect').value)||1;let start=null;const sc=S.result.timeScale||1;const tick=now=>{if(token!==S.playToken)return;if(start===null)start=now;const elapsed=(now-start)/1000;const t=startT+(S.slow?elapsed*.1:elapsed*rate)*sc;drawWorld(Math.min(dur,t));if(t>=dur){S.playing=false;$('playPlayback').textContent='▶ 재생';return}S.anim=requestAnimationFrame(tick)};S.anim=requestAnimationFrame(tick)}
 function seek(t){pause();drawWorld(clamp(t,0,S.result?.duration||0));if(S.panel==='analysis')renderGraph()}
-function findTime(go){if(!S.result)return;const s=$('findTimeInput').value.trim();if(!s||!Number.isFinite(Number(s))){toast('시간을 초 단위 숫자로 입력하세요.',true);return}const n=Number(s);if(n<0||n>S.result.duration){toast(`0 ~ ${fmt(S.result.duration,3)}초 사이로 입력하세요.`,true);return}S.snapTime=n;if(go)seek(n);else drawWorld(S.currentTime)}
+function findTime(go){if(!S.result)return;const s=$('findTimeInput').value.trim();if(!s||!Number.isFinite(Number(s))){toast('시간을 초 단위 숫자로 입력하세요.',true);return}const n=Number(s);if(n<0||n>S.result.duration+1e-6){toast(`0 ~ ${fmt(S.result.duration,3)}초 사이로 입력하세요.`,true);return}S.snapTime=Math.min(n,S.result.duration);if(go)seek(Math.min(n,S.result.duration));else drawWorld(S.currentTime)}
 function runExperiment(){if(!S.draft||S.approvedVersion!==S.version||!S.validation?.ok||!S.result){toast('현재 조건을 먼저 검증해 주세요.',true);return}pause();S.snapTime=null;S.currentTime=0;S.panel=null;showScreen('sim');$('bottomPanel').classList.add('hidden');document.querySelectorAll('.switch-btn').forEach(b=>b.classList.remove('active'));
- $('experimentTitle').textContent=MODELS[S.draft.model].name;$('simModelTag').textContent=MODELS[S.draft.model].tag;{const isMag=S.result.id==='magdrop';$('expSwitch').classList.toggle('hidden',!isMag);$('panelSwitches').classList.toggle('four',isMag)}drawWorld(0);saveExperiment();startSummary();showRotateHint();}
+ $('experimentTitle').textContent=MODELS[S.draft.model].name;$('simModelTag').textContent=MODELS[S.draft.model].tag;{const isMag=S.result.id==='magdrop';$('expSwitch').classList.toggle('hidden',!isMag);$('panelSwitches').classList.toggle('four',isMag)}if(S.result.id==='coildrop'){S.graph='motion';S.metric='height';document.querySelectorAll('.graph-tab').forEach(b=>b.classList.toggle('active',b.dataset.graph==='motion'));}drawWorld(0);saveExperiment();startSummary();showRotateHint();renderMagCalcStatic();}
 const METRICS={motion:[['speed','속력','m/s',f=>f.speed],['x','x 위치','m',f=>f.x],['y','y 위치','m',f=>f.py],['ax','x 가속도','m/s²',f=>f.ax],['ay','y 가속도','m/s²',f=>f.ay]],forces:[['net','알짜힘 크기','N',f=>Math.hypot(...Object.values(forceTotal(f.forces)))],['fx','알짜힘 x성분','N',f=>forceTotal(f.forces).fx],['fy','알짜힘 y성분','N',f=>forceTotal(f.forces).fy]],energy:[['all','개별 에너지 비교','J',null],['mechanical','기계적 에너지','J',f=>f.en.Ek+f.en.Eg+f.en.Es],['balance','에너지 수지 잔차','J',(f,r=S.result)=>energyBalance(f)-r.initialEnergy]]};
 const COLLISION_MOTION=[['v1','A 속도','m/s',f=>f.extra.v1],['v2','B 속도','m/s',f=>f.extra.v2],['x1','A 위치','m',f=>f.extra.x1],['x2','B 위치','m',f=>f.extra.x2],['p','총 운동량','kg·m/s',(f,r=S.result)=>r.q.m1*f.extra.v1+r.q.m2*f.extra.v2]];
 const ATWOOD_MOTION=[['speed','속력','m/s',f=>f.speed],['d','물체 1 이동 거리(아래쪽 +)','m',f=>f.extra.x1],['h1','물체 1 높이','m',f=>f.extra.h1],['h2','물체 2 높이','m',f=>f.extra.h2],['a','가속도 크기','m/s²',f=>Math.abs(f.extra.a)]];
 const ATWOOD_FORCES=[['T1','장력 T₁','N',f=>f.extra.T1],['T2','장력 T₂','N',f=>f.extra.T2],['net','물체 1 알짜힘','N',f=>Math.abs(f.forces.reduce((a,z)=>a+z.fy,0))]];
 const MAGDROP_MOTION=[['all','위치·속도·가속도 한눈에 보기','',null],['z','위치 z(t) (아래쪽 +)','m',f=>f.extra.z],['v','속도 v(t) (아래쪽 +)','m/s',f=>f.extra.v],['a','가속도 a(t) (아래쪽 +)','m/s²',f=>f.extra.a]];
-const MAGDROP_FORCES=[['Fg','중력 (아래쪽 +)','N',f=>f.extra.Fg],['Fm','자기력 (아래쪽 +)','N',f=>f.extra.Fm],['net','합력 (아래쪽 +)','N',f=>f.extra.Fg+f.extra.Fm]];
+const MAGDROP_FORCES=[['all','중력·자기적 제동력·알짜힘 함께 보기','N',null],['Fg','중력 (아래쪽 +)','N',f=>f.extra.Fg],['Fm','자기력 (아래쪽 +)','N',f=>f.extra.Fm],['net','합력 (아래쪽 +)','N',f=>f.extra.Fg+f.extra.Fm]];
 const ORBIT_MOTION=[...METRICS.motion,['r','중심까지 거리','m',f=>Math.hypot(f.x,f.py)]];
-function metricOptions(){if(S.result?.id==='magdrop'){if(S.graph==='motion')return MAGDROP_MOTION;if(S.graph==='forces')return MAGDROP_FORCES}
+function coilScene(q,z,cx,top,bottom,scale=1,currents=[0,0,0,0,0]){
+ const Y=d=>top+(bottom-top)*d/q.height,r=Math.sqrt(q.area/Math.PI),px=(bottom-top)/q.height*scale,
+ inner=(r-q.turns/20*q.pitch)*px,outer=(r+q.turns/20*q.pitch)*px,mw=q.magD*px/2,mh=q.magH*(bottom-top)/q.height/2;
+ let out=`<line x1="${cx}" y1="${top-8}" x2="${cx}" y2="${bottom+12}" stroke="#7596b0" stroke-dasharray="5 5"/><line x1="${cx-outer-24}" y1="${bottom}" x2="${cx+outer+24}" y2="${bottom}" stroke="#819cb2" stroke-width="2"/>`;
+ coilCenters(q).forEach((c,i)=>{
+  const y=Y(c),height=10*q.pitch*(bottom-top)/q.height,dy=height/10,w=outer-inner,col=scr('#c37e43');
+  for(let k=0;k<10;k++){const yy=y-height/2+k*dy;out+=`<rect x="${cx-outer}" y="${yy}" width="${w}" height="${Math.max(.5,dy*.9)}" rx=".6" fill="${col}"/><rect x="${cx+inner}" y="${yy}" width="${w}" height="${Math.max(.5,dy*.9)}" rx=".6" fill="${col}"/>`}
+  out+=`<ellipse cx="${cx}" cy="${y-height/2}" rx="${outer}" ry="${Math.max(3,outer*.18)}" fill="none" stroke="${col}" stroke-width="1.5"/><text x="${cx-outer-12}" y="${y+4}" text-anchor="end" fill="#c9d9e5" font-size="13">코일 ${i+1}</text><text x="${cx+outer+12}" y="${y+4}" fill="#b9d0df" font-size="12">${fmt(currents[i],3)} A</text>`;
+ });
+ const my=Y(z);
+ out+=`<rect x="${cx-mw}" y="${my-mh}" width="${2*mw}" height="${mh}" fill="${scr('#c8473d')}" stroke="#d6e4ef" stroke-width="1"/><rect x="${cx-mw}" y="${my}" width="${2*mw}" height="${mh}" fill="${scr('#3f6fb3')}" stroke="#d6e4ef" stroke-width="1"/><text x="${cx}" y="${my-mh/2+4}" text-anchor="middle" fill="white" font-size="10">S</text><text x="${cx}" y="${my+mh/2+4}" text-anchor="middle" fill="white" font-size="10">N</text><text x="${cx-outer-75}" y="${top+4}" text-anchor="end" fill="#b9d0df" font-size="12">${fmt(q.height,3)} m</text><text x="${cx-outer-75}" y="${bottom+4}" text-anchor="end" fill="#b9d0df" font-size="12">0 m</text>`;
+ return out;
+}
+const COIL_MOTION=[['height','위치 y(t) · 자유낙하 비교','m',f=>f.py],['speed','속력','m/s',f=>f.speed],['v','속도 (아래쪽 +)','m/s',f=>f.extra.v],['a','가속도 (아래쪽 +)','m/s²',f=>f.extra.a],...Array.from({length:5},(_,i)=>['I'+i,'코일 '+(i+1)+' 전류','A',f=>f.extra.currents[i]])];
+const COIL_ENERGY=[['all','개별 에너지 비교','J',null],['mechanical','역학적 에너지','J',f=>f.en.Ek+f.en.Eg],['magnetic','코일 자기장 에너지','J',f=>f.en.Es],['heat','누적 저항열','J',f=>f.en.Ed],['balance','에너지 수지 잔차','J',(f,r=S.result)=>energyBalance(f)-r.initialEnergy]];
+function renderCoilGraph(r){
+ const q=r.q,tf=coilFreeTime(q),pred=coilPrediction(q),cmp=visibleCompare(),tm=Math.max(r.duration,tf,pred.at(-1)?.[0]||0,...cmp.map(e=>e.result.duration)),l=90,rr=950,t=44,b=296,ym=Math.max(q.height,...cmp.map(e=>e.result.q.height)),X=x=>l+(rr-l)*x/tm,Y=y=>b-(b-t)*y/ym;
+ let svg='';
+ for(let i=0;i<=5;i++){const y=ym*i/5,sy=Y(y);svg+=`<line x1="${l}" x2="${rr}" y1="${sy}" y2="${sy}" stroke="#244157"/><text x="${l-12}" y="${sy+4}" text-anchor="end" fill="#9bb7cd" font-size="12">${fmt(y,3)}</text>`}
+ for(let i=0;i<=6;i++){const x=tm*i/6,sx=X(x);svg+=`<line x1="${sx}" x2="${sx}" y1="${t}" y2="${b}" stroke="#244157"/><text x="${sx}" y="${b+21}" text-anchor="middle" fill="#9bb7cd" font-size="12">${fmt(x,3)}</text>`}
+ svg+=`<path d="M${l} ${t}V${b}H${rr}" stroke="#bed3e2" stroke-width="2" fill="none"/><text x="20" y="20" fill="#d1eafa" font-size="15">위치 y (m)</text><text x="520" y="355" text-anchor="middle" fill="#d1eafa" font-size="15">시간 t (s)</text>`;
+ const path=(pts,color,dash='')=>`<polyline points="${pts.map(([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2)).join(' ')}" fill="none" stroke="${color}" stroke-width="2.8" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+ const points=res=>res.frames.filter((f,i)=>i%Math.max(1,Math.floor(res.frames.length/700))===0||i===res.frames.length-1).map(f=>[f.t,f.py]);
+ svg+=path(points(r),C.cyan)+path(Array.from({length:201},(_,i)=>{const x=tf*i/200;return[x,Math.max(0,q.height-q.v0*x-.5*q.g*x*x)]}),C.green);
+ cmp.forEach((e,i)=>svg+=path(points(e.result),CMP_COLORS[i%3],'8 5'));
+ for(const [x,z] of pred)svg+=`<circle cx="${X(x)}" cy="${Y(q.height-z)}" r="3.2" fill="${C.orange}" stroke="#071420" stroke-width=".8"/>`;
+ svg+=`<line id="graphCursor" x1="${l}" x2="${l}" y1="${t}" y2="${b}" stroke="#ffd68a" stroke-width="1.8" stroke-dasharray="5 5"/><line x1="90" x2="111" y1="328" y2="328" stroke="${C.cyan}" stroke-width="3"/><text x="117" y="332" fill="#d6e8f8" font-size="13">코일 정밀 모델</text><line x1="305" x2="326" y1="328" y2="328" stroke="${C.green}" stroke-width="3"/><text x="333" y="332" fill="#d6e8f8" font-size="13">자유낙하</text>${pred.length?`<circle cx="490" cy="328" r="4" fill="${C.orange}"/><text x="502" y="332" fill="#d6e8f8" font-size="13">고1 근사 예측 (점)</text>`:''}`;
+ $('dataChart').innerHTML=svg;$('dataChart').dataset.plotLeft=l;$('dataChart').dataset.plotRight=rr;$('dataChart').dataset.tmax=tm;updateChartCursor();
+ $('chartReading').textContent=`코일 모델 ${fmt(r.duration,5)} s · 자유낙하 ${fmt(tf,5)} s · ${fmt(r.duration/tf,2)}배${pred.length?' · 근사 예측 '+fmt(pred.at(-1)[0],5)+' s':' · 근사점은 기본 조건에서만 표시'}`;
+ renderCompareTable(cmp);
+}
+
+function metricOptions(){if(S.result?.id==='coildrop'){if(S.graph==='motion')return COIL_MOTION;if(S.graph==='forces')return [['Fg','중력 (아래쪽 +)','N',f=>f.extra.Fg],['Fm','자기력 (아래쪽 +)','N',f=>f.extra.Fm],['net','합력 (아래쪽 +)','N',f=>f.extra.Fg+f.extra.Fm]];if(S.graph==='energy')return COIL_ENERGY;}if(S.result?.id==='magdrop'){if(S.graph==='motion')return MAGDROP_MOTION;if(S.graph==='forces')return MAGDROP_FORCES}
 const id=S.result?.id;if(id==='collision'&&S.graph==='motion')return COLLISION_MOTION;if(id==='atwood'&&S.graph==='motion')return ATWOOD_MOTION;if(id==='atwood'&&S.graph==='forces')return ATWOOD_FORCES;if(id==='orbit'&&S.graph==='motion')return ORBIT_MOTION;return METRICS[S.graph]}
-function graphSpecs(){if(S.graph==='energy'&&S.metric==='all'&&S.result?.id==='collision')return[{label:'A 운동',color:C.cyan,fn:f=>f.extra.enA},{label:'B 운동',color:C.purple,fn:f=>f.extra.enB},{label:'누적 소산',color:C.orange,fn:f=>f.en.Ed},{label:'총 운동',color:C.white,fn:f=>f.en.Ek}];if(S.graph==='energy'&&S.metric==='all')return[{label:'운동',color:C.cyan,fn:f=>f.en.Ek},{label:'중력 위치',color:C.green,fn:f=>f.en.Eg},{label:'탄성',color:C.purple,fn:f=>f.en.Es},{label:'누적 소산',color:C.orange,fn:f=>f.en.Ed},{label:'총 기계적',color:C.white,fn:f=>f.en.Ek+f.en.Eg+f.en.Es}];const opts=metricOptions(),found=opts.find(x=>x[0]===S.metric)||opts[0];return [{label:found[1],color:C.cyan,fn:found[3]}]}
+function graphSpecs(){if(S.result?.id==='coildrop'&&S.graph==='energy'&&S.metric==='all')return[{label:'운동',color:C.cyan,fn:f=>f.en.Ek},{label:'중력 위치',color:C.green,fn:f=>f.en.Eg},{label:'자기장',color:C.purple,fn:f=>f.en.Es},{label:'저항열',color:C.orange,fn:f=>f.en.Ed},{label:'전체 에너지',color:C.white,fn:f=>energyBalance(f)}];if(S.graph==='energy'&&S.metric==='all'&&S.result?.id==='collision')return[{label:'A 운동',color:C.cyan,fn:f=>f.extra.enA},{label:'B 운동',color:C.purple,fn:f=>f.extra.enB},{label:'누적 소산',color:C.orange,fn:f=>f.en.Ed},{label:'총 운동',color:C.white,fn:f=>f.en.Ek}];if(S.graph==='energy'&&S.metric==='all')return[{label:'운동',color:C.cyan,fn:f=>f.en.Ek},{label:'중력 위치',color:C.green,fn:f=>f.en.Eg},{label:'탄성',color:C.purple,fn:f=>f.en.Es},{label:'누적 소산',color:C.orange,fn:f=>f.en.Ed},{label:'총 기계적',color:C.white,fn:f=>f.en.Ek+f.en.Eg+f.en.Es}];const opts=metricOptions(),found=opts.find(x=>x[0]===S.metric)||opts[0];return [{label:found[1],color:C.cyan,fn:found[3]}]}
 function niceStep(range){const rough=Math.max(1e-9,range/5),power=10**Math.floor(Math.log10(rough)),factor=rough/power;return(factor>5?10:factor>2?5:factor>1?2:1)*power}
 const CMP_COLORS=['#ffb86b','#c3a6ff','#ff8fab'];
 function cmpLabel(e){if(S.result&&e.result===S.result)return'현재 결과';const cur=S.result?.q||{},defs=MODELS[e.model].params,diffs=defs.filter(d=>e.params[d.key]!==cur[d.key]).slice(0,3).map(d=>`${d.label} ${fmt(e.params[d.key])}${d.unit}`);return diffs.length?diffs.join(' · '):'현재와 같은 조건'}
@@ -726,7 +897,9 @@ function renderGraph(){
  if(id==='collision'&&S.graph==='forces'){$('dataChart').innerHTML='<text x="490" y="180" text-anchor="middle" fill="#d2e2ed" font-size="18">순간 충돌력은 접촉 시간·재료 모델 없이는 계산할 수 없습니다.</text>';$('chartReading').textContent='충돌 전후 속도와 운동량·충격량은 실험 정보에서 확인하세요.';renderCompareTable([]);return}
  const options=metricOptions();if(!options.some(x=>x[0]===S.metric))S.metric=options[0][0];
  $('metricSelect').innerHTML=options.map(x=>`<option value="${x[0]}" ${S.metric===x[0]?'selected':''}>${r.id==='incline'&&x[0]==='x'?'경사면 위치 s':x[1]}</option>`).join('');
+ if(id==='coildrop'&&S.graph==='motion'&&S.metric==='height'){renderCoilGraph(r);return}
  if(id==='magdrop'&&S.graph==='motion'&&S.metric==='all'){renderMagAll();return}
+ if(id==='magdrop'&&S.graph==='forces'&&S.metric==='all'){renderMagForces();return}
  const specs=graphSpecs(),cmp=specs.length===1?visibleCompare():[];
  const sample=res=>{const out=[],step=Math.max(1,Math.floor(res.frames.length/550));for(let i=0;i<res.frames.length;i+=step)out.push(res.frames[i]);if(out.at(-1)!==res.frames.at(-1))out.push(res.frames.at(-1));return out};
  const series=specs.map(s=>({label:s.label,color:s.color,dash:'',res:r,pts:sample(r),fn:f=>s.fn(f,r)}));
@@ -786,6 +959,7 @@ function theoryChecks(r){
  }catch(e){return null}
 }
 function renderInfo(){if(!S.result)return;const {id,q}=S.result,m=MODELS[id];let content=`<div class="info-grid">${m.params.map(p=>`<div class="info-box"><small>${esc(p.label)}</small><b>${fmt(q[p.key]/unitFac(id,p))} ${esc(unitLab(id,p))}</b></div>`).join('')}</div><h3>적용 지배방정식</h3><div class="equation">${esc(m.eq)}</div><h3>계산/검증 정보</h3><div class="info-grid"><div class="info-box"><small>시간 적분</small><b>RK4 + 모델별 사건 처리</b></div><div class="info-box"><small>수치 단계 수</small><b>${fmt(S.result.steps,0)}</b></div><div class="info-box"><small>기본 시간 간격</small><b>${fmt(S.result.dt,6)} s</b></div><div class="info-box"><small>에너지 수지 최대 상대 오차</small><b>${fmt(S.result.relativeError*100,4)}%</b></div></div><p class="data-note">수치 오차가 작다는 것만으로 실제 자연현상의 모든 복잡성을 재현했다고 볼 수는 없습니다. 초기조건, 재료 매개변수와 물리 모델의 가정을 함께 확인하세요.</p>`;
+ if(id==='coildrop'){const r=S.result,tf=coilFreeTime(q),p=coilPrediction(q);content+=`<h3>낙하 결과</h3><div class="info-grid"><div class="info-box"><small>코일 정밀 모델</small><b>${fmt(r.duration,6)} s</b></div><div class="info-box"><small>자유낙하</small><b>${fmt(tf,6)} s</b></div><div class="info-box"><small>자유낙하 대비 시간</small><b>${fmt(r.duration/tf,3)} 배</b></div><div class="info-box"><small>마지막 속력</small><b>${fmt(r.frames.at(-1).speed,5)} m/s</b></div><div class="info-box"><small>코일 자체 인덕턴스</small><b>${fmt(r.coilL[0][0]*1000,5)} mH</b></div><div class="info-box"><small>인접 코일 상호 인덕턴스</small><b>${fmt(r.coilL[0][1]*1000,5)} mH</b></div></div><p>자석 축방향 ${r.coilSlices}개 분할, 선속 보간 간격 ${r.coilGrid*1000} mm. 회로 저항열 및 자기장 에너지를 함께 계산합니다.</p>${p.length?' <p>별도 고1 근사 예측: '+fmt(p.at(-1)[0],6)+' s (0.01 s 간격, 위치 그래프의 점).</p>':''}`; }
  if(id==='collision'){const e=S.result.event;content+=e?`<h3>충돌 사건</h3><p>충돌 시각: ${fmt(e.time)}초 · A 속도 ${fmt(e.v1Before)} → ${fmt(e.v1After)} m/s · B 속도 ${fmt(e.v2Before)} → ${fmt(e.v2After)} m/s · A에 전달된 충격량 ${fmt(e.impulse)} N·s</p>`:'<p>설정한 시간 안에 충돌이 발생하지 않았습니다.</p>'}
  if(id==='impact')content+=`<p>최대 완충면 압축량: ${fmt(S.result.penetrationMax)} m (설정 두께 ${fmt(q.thickness)} m). 본 모델은 질점과 일방향 선형 점탄성 접촉을 가정합니다.</p>`;
  if(id==='bounce')content+=`<p>튄 횟수: ${S.result.bounces.length}회${(S.result.stopReason==='rest'||S.result.stopReason==='stopped')?' · 수직 속도가 0.04 m/s 미만이 되면 튀기를 멈춘 것으로 처리하고, 바닥 마찰이 있으면 미끄러져 멈출 때까지 계산':''}</p>`;
@@ -823,7 +997,7 @@ function renderExamples(){const groups=['전체','역학','진동','충돌','복
 function startExample(){
  const item=EXAMPLES[activeExample],text=$('examplePrompt').value.trim();
  closeModal('examplesModal');startNew(true);
- const response=dispatchCommand({type:'experiment.create',payload:{model:item.model,parameters:item.params||{},title:item.title,description:text}});
+ const response=dispatchCommand({type:'experiment.create',payload:{model:item.model,parameters:item.params||{},title:item.title,description:text,virtual:item.virtual===true}});
  if(!response.ok){toast(response.error,true);return}
  $('chatInput').value=text;
  addBubble($('chatMessages'),'assistant','예시의 물리 모델과 수치로 설계안을 만들었어요. 사전 검토에서 조건을 확인하거나 직접 수정할 수 있어요.','');
@@ -835,7 +1009,7 @@ function applyJsonCommand(){const input=$('jsonCommandInput');try{const obj=JSON
 function renderHistory(){const list=$('historyEntries');if(!S.history.length){list.innerHTML='<div class="conclusion">아직 저장된 실험이 없습니다. 첫 실험을 실행하면 여기에 기록됩니다.</div>';return}list.innerHTML=S.history.map(entry=>`<div class="history-item"><b>${esc(entry.title||MODELS[entry.model].name)}</b><p>${esc(new Date(entry.savedAt).toLocaleString('ko-KR'))} · ${fmt(entry.duration)}초 계산 · 에너지 오차 ${fmt(entry.energyError*100,3)}%${convN(entry)?` · 대화 ${convN(entry)}개`:''}</p><div class="actions"><button class="btn secondary sm" data-history-id="${esc(entry.id)}" data-type="review">조건 불러오기</button><button class="btn secondary sm" data-history-id="${esc(entry.id)}" data-type="rerun">재검증 후 실행</button><button class="btn ghost sm" data-history-id="${esc(entry.id)}" data-type="delete">삭제</button></div></div>`).join('');list.querySelectorAll('[data-history-id]').forEach(btn=>btn.onclick=()=>{const entry=S.history.find(x=>x.id===btn.dataset.historyId);if(!entry)return;const type=btn.dataset.type;if(type==='delete'){if(confirm('선택한 실험 기록을 삭제할까요?')){S.history=S.history.filter(x=>x.id!==entry.id);historySave();renderHistory()}return}closeModal('historyModal');startNew(true);applyDraft({model:entry.model,params:validPatch(entry.model,def(entry.model),Object.entries(entry.params).map(([key,value])=>({key,value}))),title:entry.title,raw:'기록에서 불러옴'});restoreConversation(entry);reviewDisplay();if(type==='rerun'&&S.validation?.ok)runExperiment()});}
 function startNew(silent=false){pause();S.epoch++;S.entryId=null;S.savedKey=null;S.compare=[];S.sumToken=(S.sumToken||0)+1;$('aiSummary').classList.add('hidden');S.pending=0;setBusy();S.draft=null;S.version=0;S.approvedVersion=-1;S.result=null;S.validation=null;S.messages=[];S.labMessages=[];S.snapTime=null;S.panel=null;S.ghost=false;$('ghostToggle').checked=false;$('chatMessages').innerHTML='';$('labMessages').innerHTML='';updateDraftStrip();showScreen('chat');$('chatInput').value='';$('reviewButton').classList.add('hidden');syncChatShell()}
 function cloneExperiment(){
- if(!S.draft)return;pause();const data={model:S.draft.model,params:{...S.draft.params},title:S.draft.title,raw:'이전 실험에서 복제'};if(S.result)addCompareEntry(S.result,S.draft.title);const keepCmp=S.compare.slice();startNew(true);S.compare=keepCmp;applyDraft(data);
+ if(!S.draft)return;pause();const data={model:S.draft.model,params:{...S.draft.params},title:S.draft.title,raw:'이전 실험에서 복제',virtual:S.draft.virtual};if(S.result)addCompareEntry(S.result,S.draft.title);const keepCmp=S.compare.slice();startNew(true);S.compare=keepCmp;applyDraft(data);
  addBubble($('chatMessages'),'assistant','이전 실험의 설정을 복제했습니다. 사전 검토에서 조건을 직접 수정할 수 있습니다. 기존 실험 기록은 남아 있습니다.','');showScreen('chat');
 }
 
@@ -853,7 +1027,7 @@ function bind(){
  ['toggleGrid','toggleTrail','toggleVectors','forceMode'].forEach(id=>$(id).onchange=()=>{if(S.result)drawWorld(S.currentTime)});
  $('world').addEventListener('click',e=>{const g=e.target.closest?.('[data-time]');if(g&&S.result){S.snapTime=Number(g.dataset.time);drawWorld(S.currentTime)}});
  document.querySelectorAll('.switch-btn').forEach(btn=>btn.onclick=()=>selectPanel(btn.dataset.panel));$('closeBottomPanel').onclick=()=>selectPanel(S.panel);
- document.querySelectorAll('.graph-tab').forEach(b=>b.onclick=()=>{S.graph=b.dataset.graph;S.metric=METRICS[S.graph][0][0];document.querySelectorAll('.graph-tab').forEach(z=>z.classList.toggle('active',z===b));renderGraph()});$('metricSelect').onchange=e=>{S.metric=e.target.value;renderGraph()};$('dataChart').addEventListener('click',dataChartClick);
+ document.querySelectorAll('.graph-tab').forEach(b=>b.onclick=()=>{S.graph=b.dataset.graph;S.metric=(metricOptions()[0]||METRICS[S.graph][0])[0];document.querySelectorAll('.graph-tab').forEach(z=>z.classList.toggle('active',z===b));renderGraph()});$('metricSelect').onchange=e=>{S.metric=e.target.value;renderGraph()};$('dataChart').addEventListener('click',dataChartClick);
  $('labAskButton').onclick=askLab;$('cmpAdd').onclick=()=>{if(!S.result)return;if(addCompareEntry(S.result,S.draft?.title))toast('현재 결과를 비교에 추가했습니다. [조건 변경]으로 조건을 바꿔 다시 실행해 보세요.');else toast('이미 추가된 결과입니다.');renderGraph()};$('cmpClear').onclick=()=>{S.compare=[];renderGraph()};$('theoryBadge').onclick=()=>{if(S.panel!=='info')selectPanel('info')};$('labAskInput').onkeydown=e=>{if(e.key==='Enter')askLab()};
  $('exportHistory').onclick=()=>{const blob=new Blob([JSON.stringify({format:'PHYSICA_AI_LAB_HISTORY_V1',history:S.history},null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='PHYSICA_AI_LAB_history.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  $('importHistory').onclick=()=>$('historyFile').click();$('historyFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text());const arr=Array.isArray(obj)?obj:obj.history;if(!Array.isArray(arr))throw Error('형식 오류');const valid=arr.filter(x=>x&&hasModel(x.model)&&x.params&&typeof x.params==='object'&&typeof x.id==='string');const seen=new Set(S.history.map(x=>x.id));for(const x of valid){if(!seen.has(x.id)){S.history.push(x);seen.add(x.id)}}S.history=S.history.slice(0,150);historySave();renderHistory();toast(`${valid.length}개 기록을 검사하고 불러왔습니다.`)}catch(e){toast('JSON 백업 파일을 읽을 수 없습니다.',true)}e.target.value=''};
@@ -863,6 +1037,78 @@ function bind(){
 
 /* ===== 전자기 유도 기반 자석 낙하: HUD · 그래프 · 실험 데이터 비교 · 해설 ===== */
 const sgn=(v,d=3)=>(v<0?'−':'+')+fmt(Math.abs(v),d);
+function renderMagForces(){
+ const r=S.result,f=r.frames,stp=Math.max(1,Math.floor(f.length/500)),pts=[];
+ for(let i=0;i<f.length;i+=stp)pts.push(f[i]);if(pts.at(-1)!==f.at(-1))pts.push(f.at(-1));
+ const tmax=Math.max(.001,r.duration),mk=fn=>pts.map(z=>[z.t,fn(z)]),L=90,W=860;
+ let svg=plotBox({x:L,y:44,w:W,h:240,tmax,title:'중력 · 자기적 제동력 · 알짜힘 (아래쪽 +)',unit:'N',lines:[{pts:mk(z=>z.extra.Fg),color:C.gold},{pts:mk(z=>z.extra.Fm),color:C.cyan},{pts:mk(z=>z.extra.Fg+z.extra.Fm),color:C.white,width:3.2}],xlabels:true});
+ svg+=`<text x="${L+W/2}" y="334" text-anchor="middle" fill="#d1eafa" font-size="14">시간 t (s)</text><line id="graphCursor" x1="${L}" x2="${L}" y1="44" y2="284" stroke="#ffd68a" stroke-width="1.8" stroke-dasharray="5 5"/>`;
+ [['중력 F_g = mg',C.gold],['자기력 −kv',C.cyan],['알짜힘 ΣF = mg − kv',C.white]].forEach((a,i)=>{svg+=`<line x1="${L+i*230}" y1="16" x2="${L+i*230+21}" y2="16" stroke="${a[1]}" stroke-width="4"/><text x="${L+i*230+28}" y="20" fill="#d6e8f8" font-size="12">${a[0]}</text>`});
+ $('dataChart').innerHTML=svg;$('dataChart').dataset.plotLeft=L;$('dataChart').dataset.plotRight=L+W;$('dataChart').dataset.tmax=tmax;updateChartCursor();
+ const z=frameAt(r,S.currentTime).extra;
+ $('chartReading').textContent=`t=${fmt(S.currentTime,3)} s · 중력 ${sgn(z.Fg,4)} N · 자기력 ${sgn(z.Fm,4)} N · 알짜힘 ${sgn(z.Fg+z.Fm,4)} N (아래쪽 +, 자기적 제동력의 크기는 kv = ${fmt(-z.Fm,4)} N, 위쪽)`;
+ renderCompareTable([]);
+}
+function magAnalyticErr(r){const q=r.q;let ez=0,ev=0,ea=0;for(const z of r.frames){const a=magdropAt(q,z.t);ez=Math.max(ez,Math.abs(z.y[0]-a.z));ev=Math.max(ev,Math.abs(z.y[1]-a.v));ea=Math.max(ea,Math.abs(z.extra.a-a.a))}return{ez,ev,ea}}
+function magFormulas(q){
+ const vT=q.mass*q.g/q.k,tau=q.mass/q.k,n=(x,d=4)=>fmt(x,d),rt=1/tau,c=(q.v0-vT)*tau,pm=x=>(x<0?'−':'+')+' '+n(Math.abs(x));
+ const E=`e^(−${n(rt)}t)`;
+ return{vT,tau,
+  v:q.v0===0?`v(t) = ${n(vT)}·(1 − ${E})`:`v(t) = ${n(vT)} + (${n(q.v0)} − ${n(vT)})·${E}`,
+  x:`x(t) = ${q.z0!==0?n(q.z0)+' + ':''}${n(vT)}·t ${pm(c)}·(1 − ${E})`,
+  a:q.v0===0?`a(t) = ${n(q.g)}·${E}`:`a(t) = ${n((vT-q.v0)/tau)}·${E}`};
+}
+function renderMagCalcStatic(){
+ const el=$('magCalc');if(!S.result||S.result.id!=='magdrop'){el.classList.add('hidden');el.innerHTML='';return}
+ const r=S.result,q=r.q,F=magFormulas(q),n=(x,d=4)=>fmt(x,d),er=magAnalyticErr(r);
+ el.classList.remove('hidden');
+ el.innerHTML=`<div class="panel-title"><span>계산 과정과 사용한 식</span><small>${S.draft?.virtual?'가상 예시 조건 · 실제 측정값 아님':''}</small></div>
+ ${S.draft?.virtual?'<p class="virt-note">이 값들은 계산과 그래프를 확인하기 위해 정한 <b>가상 예시 조건</b>이에요. 실제 구리관 실험에서 측정한 값이 아니에요.</p>':''}
+ <div class="calc-block"><b>1. 힘과 운동 방정식 (아래쪽 +)</b>
+  <div class="calc-line">중력: F_g = m·g = ${n(q.mass)} × ${n(q.g)} = ${n(q.mass*q.g,5)} N (아래쪽)</div>
+  <div class="calc-line">자기적 제동력: F_m = k·v (크기), 운동 반대 방향(위쪽) → 부호 있는 힘 = −k·v</div>
+  <div class="calc-line">운동 방정식: m·a = m·g − k·v</div>
+  <div class="calc-line">값 대입: ${n(q.mass)}·a = ${n(q.mass*q.g,5)} − ${n(q.k)}·v   →   a = ${n(q.g)} − ${n(q.k/q.mass)}·v</div></div>
+ <div class="calc-block"><b>2. 종단 속도와 시간 상수</b>
+  <div class="calc-line">v_T = m·g / k = ${n(q.mass)} × ${n(q.g)} / ${n(q.k)} = <b>${n(F.vT,5)} m/s</b> (알짜힘이 0이 되는 속도)</div>
+  <div class="calc-line">τ = m / k = ${n(q.mass)} / ${n(q.k)} = <b>${n(F.tau,5)} s</b></div></div>
+ <div class="calc-block"><b>3. 해석해 (초기 위치 ${n(q.z0)} m, 초기 속도 ${n(q.v0)} m/s)</b>
+  <div class="calc-line">${F.v}</div><div class="calc-line">${F.x}</div><div class="calc-line">${F.a}</div>
+  <div class="calc-line muted">일반식: v = v_T + (v₀ − v_T)e^(−t/τ), x = x₀ + v_T·t + (v₀ − v_T)·τ·(1 − e^(−t/τ)), a = (v_T − v₀)/τ · e^(−t/τ)</div></div>
+ <div class="calc-block"><b>4. 그래프 값은 이렇게 구했어요</b>
+  <div class="calc-line">운동 방정식을 RK4로 수치 적분해서 위치·속도·가속도를 구했고, 위 해석해와 비교했어요. 최대 차이: 위치 ${n(er.ez*1000,3)} mm, 속도 ${n(er.ev*1000,3)} mm/s, 가속도 ${n(er.ea,4)} m/s²</div></div>
+ <div id="mcLive" class="calc-live"></div><div id="mcResult" class="calc-result" data-shown="0"><p class="data-note">재생이 끝나면 결과 해석이 여기에 나타나요. (시간 슬라이더를 끝까지 옮겨도 돼요)</p></div>`;
+ updateMagCalcLive(frameAt(r,S.currentTime),r);
+}
+function updateMagCalcLive(f,r){
+ const live=$('mcLive');if(!live)return;
+ const q=r.q,vT=q.mass*q.g/q.k,tau=q.mass/q.k,t=f.t,e=f.extra,n=(x,d=4)=>fmt(x,d),ex=Math.exp(-t/tau),tt=n(t/tau,3),Fk=-e.Fm,mg=q.mass*q.g,net=e.Fg+e.Fm;
+ const vLine=q.v0===0?`v = v_T·(1 − e^(−t/τ)) = ${n(vT)} × (1 − e^(−${tt})) = <b>${n(e.v,5)} m/s</b>`:`v = v_T + (v₀ − v_T)·e^(−t/τ) = ${n(vT)} + (${n(q.v0)} − ${n(vT)}) × e^(−${tt}) = <b>${n(e.v,5)} m/s</b>`;
+ const aLine=q.v0===0?`a = g·e^(−t/τ) = ${n(q.g)} × e^(−${tt}) = <b>${n(e.a,5)} m/s²</b>`:`a = (v_T − v₀)/τ · e^(−t/τ) = <b>${n(e.a,5)} m/s²</b>`;
+ live.innerHTML=`<b>지금 시각 t = ${n(t,3)} s 에서의 계산</b>
+  <div class="calc-line">${vLine}</div>
+  <div class="calc-line">x = <b>${n(e.z,5)} m</b> (관 입구에서 아래쪽으로 내려온 위치)</div>
+  <div class="calc-line">${aLine}</div>
+  <div class="calc-line">중력 F_g = m·g = ${n(q.mass)} × ${n(q.g)} = <b>+${n(mg,5)} N</b></div>
+  <div class="calc-line">자기적 제동력 F_m = k·v = ${n(q.k)} × ${n(e.v,5)} = <b>${n(Fk,5)} N</b> (위쪽) → 부호 있는 힘 <b>${sgn(e.Fm,5)} N</b></div>
+  <div class="calc-line">알짜힘 ΣF = m·g − k·v = ${n(mg,5)} − ${n(Fk,5)} = <b>${sgn(net,5)} N</b></div>
+  <div class="calc-line">확인: a = ΣF / m = ${n(net,5)} / ${n(q.mass)} = ${n(net/q.mass,5)} m/s²</div>`;
+ const res=$('mcResult');if(!res)return;
+ const end=t>=r.duration-1e-6,flag=end?'1':'0';
+ if(res.dataset.shown!==flag){res.innerHTML=end?magdropResultHtml(r):'<p class="data-note">재생이 끝나면 결과 해석이 여기에 나타나요. (시간 슬라이더를 끝까지 옮겨도 돼요)</p>';res.dataset.shown=flag}
+}
+function magdropResultHtml(r){
+ const q=r.q,vT=q.mass*q.g/q.k,tau=q.mass/q.k,n=(x,d=4)=>fmt(x,d),mg=q.mass*q.g,end=r.frames.at(-1),vEnd=end.y[1],tEnd=end.t;
+ const ts=[0,tau,2*tau,3*tau,tEnd].filter((t,i,a)=>t<=tEnd+1e-9&&(i===a.length-1||t<tEnd-1e-9));
+ const rows=ts.map((t,i)=>{const a=magdropAt(q,t),lab=i===ts.length-1?'끝':(t===0?'0':`${['','τ','2τ','3τ'][i]}`);return `<tr><td>${lab} (${n(t,3)} s)</td><td>${n(a.v,5)}</td><td>${n(q.k*a.v,5)}</td><td>${n(mg-q.k*a.v,5)}</td><td>${n(a.a,4)}</td></tr>`}).join('');
+ return `<h4>결과 해석</h4>
+ <p><b>처음에는 왜 가속도가 크게 나타날까?</b><br>${q.v0===0?`t = 0에서 속도가 0이라 자기적 제동력 kv도 0이에요. 알짜힘이 중력 mg = ${n(mg,5)} N뿐이라 a(0) = mg/m = g = ${n(q.g)} m/s²로 가장 커요.`:`처음 속도가 ${n(q.v0)} m/s라 출발할 때 이미 제동력 kv₀ = ${n(q.k*q.v0,5)} N이 작용해요. 그래서 a(0) = (mg − kv₀)/m = ${n(magdropAt(q,0).a)} m/s²예요.`}</p>
+ <p><b>속도가 증가하면 자기적 제동력은 어떻게 변할까?</b><br>F_m = kv라서 속도에 정비례해 커져요. 속도가 0이면 0 N이고, 끝(t = ${n(tEnd,3)} s)에서는 v = ${n(vEnd,5)} m/s라 F_m = ${n(q.k*vEnd,5)} N으로 중력의 ${n(q.k*vEnd/mg*100,3)}%까지 커져요. 자석이 빨리 움직일수록 구리관을 지나는 자기선속이 더 빨리 변해서 유도 전류가 커지고(패러데이 법칙), 그 전류가 운동을 방해하는 방향의 힘을 만들어요(렌츠 법칙). 이 모델은 그 효과를 F_m = kv로 단순화했어요.</p>
+ <p><b>시간이 지날수록 알짜힘과 가속도는 어떻게 변할까?</b><br>ΣF = mg − kv = m·a에서 v가 커질수록 ΣF가 줄어요. 알짜힘은 ΣF(t) = k(v_T − v₀)·e^(−t/τ) = ${n(q.k*(vT-q.v0))}·e^(−${n(1/tau)}t) N으로 τ(${n(tau,3)} s)마다 약 36.8%로 줄고, 가속도도 같은 비율로 줄어 0에 가까워져요.</p>
+ <div class="exp-table-wrap"><table class="exp-table"><thead><tr><th>시각</th><th>v (m/s)</th><th>F_m = kv (N)</th><th>ΣF (N)</th><th>a (m/s²)</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p><b>종단 속도는 얼마이고 어떤 원리로 생길까?</b><br>v_T = mg/k = ${n(q.mass)} × ${n(q.g)} / ${n(q.k)} = <b>${n(vT,5)} m/s</b>예요. 중력과 자기적 제동력이 같아지는(mg = kv) 속도에서 알짜힘이 0이 되어 가속이 멈추고 일정한 속도로 내려가요. 관찰이 끝나는 ${n(tEnd,3)} s는 τ의 ${n(tEnd/tau,2)}배라서 속도가 v_T의 ${n(vEnd/vT*100,4)}%에 이르렀어요.</p>
+ <p class="data-note">계산 모델이 가정한 것(F = −kv, k 일정, 관 입구·출구 효과와 마찰 없음)과 실제 현상은 달라요. 실제로는 와전류 분포와 자기장 모양이 자석 위치에 따라 달라져서 힘이 속도에 정확히 비례하지는 않아요.${S.draft?.virtual?' 이 숫자는 가상 예시 조건에서 나온 값이에요.':''}</p>`;
+}
 function magHud(f,r){
  const e=f.extra,row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
  return row('시간 t',fmt(f.t,3)+' s')+row('위치 z',sgn(e.z,4)+' m')+row('속도 v',sgn(e.v)+' m/s')+row('가속도 a',sgn(e.a)+' m/s²')+row('중력 F_g',sgn(e.Fg,4)+' N')+row('자기력 F_m',sgn(e.Fm,4)+' N')+row('합력 ΣF',sgn(e.Fg+e.Fm,4)+' N')+row('종단 속도 v_T',fmt(e.vT,4)+' m/s');
@@ -991,7 +1237,7 @@ function resultFacts(){
  const r=S.result,f=r.frames,id=r.id,round=v=>Number.isFinite(v)?+Number(v).toPrecision(5):null,first=f[0],last=f.at(-1);
  let maxSp=first,maxY=first,maxAbsX=0;
  for(const z of f){if(z.speed>maxSp.speed)maxSp=z;if(z.py>maxY.py)maxY=z;maxAbsX=Math.max(maxAbsX,Math.abs(z.x))}
- const en=z=>({운동:round(z.en.Ek),중력위치:round(z.en.Eg),탄성:round(z.en.Es),누적소산:round(z.en.Ed),외력일:round(z.en.W)});
+ const en=z=>({운동:round(z.en.Ek),중력위치:round(z.en.Eg),[id==='coildrop'?'자기장':'탄성']:round(z.en.Es),누적소산:round(z.en.Ed),외력일:round(z.en.W)});
  const reason={stopped:'바닥에서 미끄러지다 멈춰 종료',crash:'중심 천체에 충돌해 종료',rest:'더 튀지 않고 멈춰 종료',ground:'지면에 도달해 종료','end-of-slope':'경사면 끝에 도달해 종료','time limit':'계산 시간이 끝나 종료','step limit':'계산 단계 한도로 종료'}[r.stopReason]||'정해진 시간이 끝나 종료';
  const out={계산시간_s:round(r.duration),종료:reason,처음:{속력_m_s:round(first.speed),에너지_J:en(first)},마지막:{시각_s:round(last.t),속력_m_s:round(last.speed),에너지_J:en(last)},최대속력:{값_m_s:round(maxSp.speed),시각_s:round(maxSp.t)},에너지수지오차_퍼센트:round(r.relativeError*100)};
  if(['freefall','impact','projectile','composite','bounce'].includes(id))out.최대높이={값_m:round(maxY.py),시각_s:round(maxY.t)};
@@ -1001,6 +1247,7 @@ function resultFacts(){
  if(id==='incline')out.경사면따라이동한거리_m=round(last.x);
  if(id==='collision')out.충돌=r.event?{시각_s:round(r.event.time),A속도_전_m_s:round(r.event.v1Before),A속도_후_m_s:round(r.event.v1After),B속도_전_m_s:round(r.event.v2Before),B속도_후_m_s:round(r.event.v2After),A에전달된충격량_N_s:round(r.event.impulse)}:'충돌 없음';
  if(id==='magdrop'){const e0=f[0].extra;out.종단속도_m_s=round(e0.vT);out.시간상수_s=round(e0.tau);out.마지막속도_종단속도비=round(last.y[1]/e0.vT);out.부호규칙='아래쪽 +';const cs=magCompareSummary();if(cs)out.실험비교=cs}
+ if(id==='coildrop'){out.자유낙하시간_s=round(coilFreeTime(r.q));out.마지막위치_m=round(last.py);out.코일전류_A=last.extra.currents.map(round);out.코일인덕턴스_H=r.coilL.map(row=>row.map(round));}
  if(id==='atwood'){const e0=f[0].extra;out.물체1가속도_아래쪽_m_s2=round(e0.a);out.장력_N={T1:round(e0.T1),T2:round(e0.T2)};out.물체1이동거리_m=round(last.x)}
  if(id==='orbit'){let mn=Infinity,mx=0;for(const z of f){const rr=Math.hypot(z.x,z.py);mn=Math.min(mn,rr);mx=Math.max(mx,rr)}out.중심까지거리_m={최소:round(mn),최대:round(mx)}}
  if(id==='bounce'){out.튄횟수=r.bounces.length;out.첫충돌=r.bounces[0]?{시각_s:round(r.bounces[0].t),수직속력_m_s:round(Math.abs(r.bounces[0].vyBefore))}:'튀지 않음'}
@@ -1053,13 +1300,14 @@ function csvForResult(){
  const net=f=>forceTotal(f.forces);
  const cols=[['시간 t (s)',f=>f.t],[xl,f=>f.x],['y (m)',f=>f.py],['x 속도 (m/s)',f=>f.vx],['y 속도 (m/s)',f=>f.vy],['속력 (m/s)',f=>f.speed],['x 가속도 (m/s²)',f=>f.ax],['y 가속도 (m/s²)',f=>f.ay]];
  if(id!=='collision')cols.push(['알짜힘 x (N)',f=>net(f).fx],['알짜힘 y (N)',f=>net(f).fy],['알짜힘 크기 (N)',f=>Math.hypot(net(f).fx,net(f).fy)]);
- cols.push(['운동에너지 (J)',f=>f.en.Ek],['중력 위치에너지 (J)',f=>f.en.Eg],['탄성에너지 (J)',f=>f.en.Es],['누적 소산에너지 (J)',f=>f.en.Ed],['외력이 한 일 (J)',f=>f.en.W]);
+ cols.push(['운동에너지 (J)',f=>f.en.Ek],['중력 위치에너지 (J)',f=>f.en.Eg],[id==='coildrop'?'코일 자기장 에너지 (J)':'탄성에너지 (J)',f=>f.en.Es],['누적 소산에너지 (J)',f=>f.en.Ed],['외력이 한 일 (J)',f=>f.en.W]);
  if(id==='collision')cols.push(['A 위치 (m)',f=>f.extra.x1],['B 위치 (m)',f=>f.extra.x2],['A 속도 (m/s)',f=>f.extra.v1],['B 속도 (m/s)',f=>f.extra.v2],['총 운동량 (kg·m/s)',f=>q.m1*f.extra.v1+q.m2*f.extra.v2]);
  if(id==='atwood')cols.push(['물체 1 높이 (m)',f=>f.extra.h1],['물체 2 높이 (m)',f=>f.extra.h2],['장력 T1 (N)',f=>f.extra.T1],['장력 T2 (N)',f=>f.extra.T2]);
  if(id==='orbit')cols.push(['중심까지 거리 (m)',f=>Math.hypot(f.x,f.py)]);
  if(id==='magdrop')cols.push(['위치 z (m, 아래쪽 +)',f=>f.extra.z],['속도 v (m/s, 아래쪽 +)',f=>f.extra.v],['가속도 a (m/s², 아래쪽 +)',f=>f.extra.a],['중력 (N, 아래쪽 +)',f=>f.extra.Fg],['자기력 (N, 아래쪽 +)',f=>f.extra.Fm],['합력 (N, 아래쪽 +)',f=>f.extra.Fg+f.extra.Fm]);
+ if(id==='coildrop'){cols.push(['자기력 (N, 아래쪽 +)',f=>f.extra.Fm],['저항열 발생률 (W)',f=>f.extra.power]);for(let i=0;i<5;i++)cols.push(['코일 '+(i+1)+' 전류 (A)',f=>f.extra.currents[i]],['코일 '+(i+1)+' 선속 쇄교량 (Wb·turn)',f=>f.extra.fluxLinkage[i]],['코일 '+(i+1)+' 기전력 (V)',f=>f.extra.emf[i]]);}
  cols.push(['사건',f=>f.event||'']);
- const lines=[meta('PHYSICA CORE '+APP_VERSION),meta('실험: '+(S.draft?.title||m.name)),meta('모델: '+m.name),meta('조건: '+m.params.map(p=>`${p.label}=${q[p.key]}${p.unit?' '+p.unit:''}`).join('; ')),meta(`계산: RK4 · 에너지 수지 최대 상대 오차 ${fmt(r.relativeError*100,4)}% · 계산 시간 ${fmt(r.duration,4)} s`),meta('내보낸 시각: '+new Date().toISOString()),cols.map(c=>csvCell(c[0])).join(',')];
+ const lines=[meta('PHYSICA CORE '+APP_VERSION),...(S.draft?.virtual?[meta('※ 가상 예시 조건: 실제 실험에서 측정한 값이 아닙니다')]:[]),meta('실험: '+(S.draft?.title||m.name)),meta('모델: '+m.name),meta('조건: '+m.params.map(p=>`${p.label}=${q[p.key]}${p.unit?' '+p.unit:''}`).join('; ')),meta(`계산: RK4 · 에너지 수지 최대 상대 오차 ${fmt(r.relativeError*100,4)}% · 계산 시간 ${fmt(r.duration,4)} s`),meta('내보낸 시각: '+new Date().toISOString()),cols.map(c=>csvCell(c[0])).join(',')];
  for(const f of r.frames)lines.push(cols.map(c=>csvCell(c[1](f))).join(','));
  return lines.join('\r\n')+'\r\n';
 }
@@ -1080,7 +1328,7 @@ function svgToPng(svgEl,w,h,bgRect,viewBox,bgColor,caption){
 const exportCaption=()=>`PHYSICA CORE ${APP_VERSION} · ${S.draft?.title||MODELS[S.result.id].name} · t = ${fmt(S.currentTime,3)} s`;
 async function exportScene(){if(!S.result){exportOut('내보낼 실험 결과가 없습니다.',false);return}try{exportOut('이미지를 만드는 중…');const blob=await svgToPng($('world'),1000,505,'<rect x="0" y="0" width="1000" height="505" fill="#0a1d33"/>','0 0 1000 505','#0a1d33',exportCaption());const name=`PHYSICA_${S.result.id}_scene_${stamp()}.png`;downloadBlob(blob,name);exportOut('✓ '+name,true)}catch(e){exportOut('✕ '+e.message,false)}}
 async function exportGraph(){if(!S.result){exportOut('내보낼 실험 결과가 없습니다.',false);return}try{if(S.panel!=='analysis')selectPanel('analysis');exportOut('이미지를 만드는 중…');const blob=await (async()=>{const vb=($('dataChart').getAttribute?.('viewBox')||'0 0 980 365').split(' ').map(Number),vw=vb[2]||980,vh=vb[3]||365;return svgToPng($('dataChart'),vw,vh,`<rect x="0" y="0" width="${vw}" height="${vh}" fill="#07121e"/>`,`0 0 ${vw} ${vh}`,'#07121e',exportCaption())})();const name=`PHYSICA_${S.result.id}_graph_${stamp()}.png`;downloadBlob(blob,name);exportOut('✓ '+name,true)}catch(e){exportOut('✕ '+e.message,false)}}
-function exportJson(){if(!S.result||!S.draft){exportOut('내보낼 실험 결과가 없습니다.',false);return}try{const m=MODELS[S.result.id],q=S.result.q;const obj={app:'PHYSICA CORE',version:APP_VERSION,exportedAt:new Date().toISOString(),experiment:{title:S.draft.title||m.name,model:S.result.id,modelName:m.name,parameters:Object.fromEntries(m.params.map(p=>[p.key,{label:p.label,unit:p.unit,value:q[p.key]}]))},result:{duration_s:S.result.duration,steps:S.result.steps,stopReason:S.result.stopReason,energyRelativeError:S.result.relativeError,facts:resultFacts(),theory:getTheory(S.result)?.items||null},governingEquations:m.eq};const name=`PHYSICA_${S.result.id}_${stamp()}.json`;downloadBlob(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),name);exportOut('✓ '+name,true)}catch(e){exportOut('✕ '+e.message,false)}}
+function exportJson(){if(!S.result||!S.draft){exportOut('내보낼 실험 결과가 없습니다.',false);return}try{const m=MODELS[S.result.id],q=S.result.q;const obj={app:'PHYSICA CORE',version:APP_VERSION,exportedAt:new Date().toISOString(),experiment:{title:S.draft.title||m.name,model:S.result.id,modelName:m.name,virtual:!!S.draft.virtual,parameters:Object.fromEntries(m.params.map(p=>[p.key,{label:p.label,unit:p.unit,value:q[p.key]}]))},result:{duration_s:S.result.duration,steps:S.result.steps,stopReason:S.result.stopReason,energyRelativeError:S.result.relativeError,facts:resultFacts(),theory:getTheory(S.result)?.items||null},governingEquations:m.eq};const name=`PHYSICA_${S.result.id}_${stamp()}.json`;downloadBlob(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),name);exportOut('✓ '+name,true)}catch(e){exportOut('✕ '+e.message,false)}}
 
 /* ===== 전체 화면 · 가로 모드 안내 ===== */
 function toggleFull(){
